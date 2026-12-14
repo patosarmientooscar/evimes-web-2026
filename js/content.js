@@ -2,7 +2,6 @@
 // (los elementos llevan data-c="ruta"). El HTML lleva el mismo texto para SEO.
 window.EVIMES_CONTENT = {
   menu: {
-    proyectos: 'Proyectos',
     planes: 'Planes',
     servicios: 'Servicios',
     contacto: 'Contacto',
@@ -53,9 +52,9 @@ window.EVIMES_CONTENT = {
   tambien: {
     titulo: 'También hacemos',
     filas: [
-      { titulo: 'Software e IA', linea: 'Herramientas a medida que automatizan lo repetitivo.', href: 'software-ia.html' },
-      { titulo: 'Automatización de servicios', linea: 'Reservas, citas y avisos que funcionan solos.', href: 'automatizacion.html' },
-      { titulo: 'Plantillas de portfolio para fotógrafos', linea: 'Un portfolio rápido y elegante, listo en días.', href: 'plantillas-fotografos.html' }
+      { titulo: 'Software e IA', linea: 'Herramientas a medida que automatizan lo repetitivo.', href: 'laboratorio.html#software' },
+      { titulo: 'Automatización de servicios', linea: 'Reservas, citas y avisos que funcionan solos.', href: 'laboratorio.html#software' },
+      { titulo: 'Plantillas de portfolio para fotógrafos', linea: 'Un portfolio rápido y elegante, listo en días.', href: 'laboratorio.html' }
     ]
   },
 
@@ -87,19 +86,16 @@ window.EVIMES_CONTENT = {
 
   // ===== Home nueva (index.html, fase onda). La oficina aparcada usa las claves de arriba. =====
   inicio: {
-    menu: { servicios: 'Servicios', herramientas: 'Herramientas', proyectos: 'Proyectos', planes: 'Planes', contacto: 'Contacto', cta: 'Pide tu propuesta' },
+    menu: { laboratorio: 'Laboratorio', herramientas: 'Herramientas', planes: 'Planes', contacto: 'Contacto' },
+    // Hero (desde backup-pre-ondas). La línea de datos y el H1 ('Diseño web / en Madrid.') van escritos en
+    // index.html; aquí, lo que se enlaza con data-c (el texto y el CTA, desde backup-pre-ajustes-ondas).
     hero: {
-      linea1: 'Tu negocio merece',
-      linea2: 'una web a su altura.',      // en index.html "altura" va en <span class="accent"> (cian): si cambias esta frase, cámbiala también allí
-      sub: 'Diseño web a medida en Madrid. Webs rápidas, únicas y pensadas para convertir visitas en clientes. Desde 150 €.',
-      cta: 'Pide tu propuesta',
-      secundario: 'Ver proyectos',
-      desliza: 'Desliza'
+      lede: 'Webs que no se parecen a ninguna otra: rápidas, a medida y con 3D de verdad, para agencias creativas y negocios locales.',
+      cta: 'Cuéntanos tu idea'
     },
     herramientas: 'Herramientas con las que trabajamos',
-    frase: { a: 'Si no eres visible,', b: 'no existes.' },
     panel: { etiqueta: 'Proyectos', titulo: 'Siéntate. Esto es lo que hacemos.' },
-    planes: { titulo: 'Un plan para cada negocio.', intro: 'Sin letra pequeña.', verTodo: 'Ver qué incluye cada plan', recomendado: 'Recomendado', desde: 'desde' },
+    planes: { titulo: 'Un plan para cada negocio.', verTodo: 'Ver qué incluye cada plan', recomendado: 'Recomendado', desde: 'desde' },
     contacto: { titulo: '¿Hacemos que se te vea?', cta: 'Pide tu propuesta', whatsapp: 'o escríbenos por WhatsApp' },
     pie: { firma: '© 2026 Evimes · Madrid' }
   }

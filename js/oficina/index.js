@@ -8,7 +8,20 @@
      rootMargin); mientras, la ventana enseña la foto desenfocada (WebP).
    · Un solo bucle (dentro de gsap.ticker, el bucle único de la web; si no
      hay GSAP, requestAnimationFrame) que se para con la sección fuera (IO).
-   · El progreso sale de Lenis (posiciones cacheadas) y se suaviza en timeline.js.
+   · Un scroll para entrar, otro para salir:
+       idle: la oficina es una card cerrada en el gris (progreso 0).
+       play: cuando el principio del track llega arriba, el scroll se queda
+         ahí (lenis.stop() + rueda, toque y teclas bloqueados) y TODA la visita
+         se reproduce sola, por tiempo (0 → 0.86 en 6,5 s). El scroll hacia
+         abajo se ignora; hacia arriba, desbloquea y deja la oficina como está.
+       quieta: la visita ha terminado; la oficina espera en su estado final,
+         con el scroll aún bloqueado.
+       salida: el siguiente gesto (rueda, toque o tecla) cierra la oficina en
+         card, por tiempo (0.86 → 1 en 0,8 s).
+       done: el scroll vuelve (lenis.start()) y la página sigue.
+     Barra fina de progreso abajo. No arranca si se cruza la oficina con un
+     salto de ancla (EV.saltando) ni si la página se carga por debajo de ella.
+     Movimiento reducido: versión fija.
    · Mientras la ventana cubre la pantalla, cabecera oscura (EV.cabeceraOscura).
    · Versión fija (movimiento reducido, ahorro de datos, ?modo=fijo) o sin
      WebGL: la oficina en una card con la web de Disco encima, los indicadores
@@ -22,7 +35,12 @@ const track = document.querySelector('[data-oficina]');
 const PSI = window.EVIMES_PAGESPEED || null;
 const MEDIDAS = [['rendimiento', 'Rendimiento'], ['accesibilidad', 'Accesibilidad'], ['buenasPracticas', 'Prácticas recomendadas'], ['seo', 'SEO']];
 
+// ¿Se ha cargado la página por debajo de la oficina? Entonces no hay visita automática.
+let pasada = false;
+const mirarPasada = () => { if (track && track.getBoundingClientRect().top < -2) pasada = true; };
+
 function init() {
+  mirarPasada(); addEventListener('load', () => setTimeout(mirarPasada, 60), { once: true });
   textos();
   pageSpeed();
   const captura = new URLSearchParams(location.search).get('oficina') === 'captura';
@@ -86,7 +104,7 @@ function fija() {
   const vista = (k, F) => { const r = F.card;
     return `<div class="fija fija--${k}" style="--ar:${F.ar}">
       <img class="fija__foto" src="${F.img}" alt="La oficina de Evimes: la mesa con el monitor encendido y la pared navy con EVIMES en cian." loading="lazy" decoding="async">
-      <a class="fweb" href="${PROJECT.url}" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true" style="left:${r.x}%;top:${r.y}%;width:${r.w}%;height:${r.h}%;background-image:url(${PROJECT.strip});background-size:100% ${PROJECT.frames * 100}%"></a>
+      <a class="fweb" href="${PROJECT.url}" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true" style="left:${r.x}%;top:${r.y}%;width:${r.w}%;height:${r.h}%;background-image:url(${PROJECT.hero});background-size:cover"></a>
       ${psiFija(k, F)}</div>`; };
   const div = document.createElement('div');
   div.className = 'fija-vistas';
@@ -113,7 +131,6 @@ async function arrancar(captura) {
   medir();
   addEventListener('resize', medir);
   new ResizeObserver(medir).observe(document.querySelector('main') || document.body);
-  const leer = () => { const y = scrollY(); tl.progreso((y - top) / Math.max(1, alto - vh)); return y; };
 
   // Solo lectura (QA y otros módulos): el progreso de la oficina.
   EV.oficina = { get P() { return tl.P; }, get hover() { return tl.hovered; } };
@@ -136,10 +153,78 @@ async function arrancar(captura) {
     return;
   }
 
+  /* ---------- un scroll para entrar, otro para salir ---------- */
+  const FIN = .86, AUTO_DUR = 6.5, SALIDA = 0.8;     // progreso al acabar la visita · segundos de la visita · segundos del cierre
+  const barra = track.querySelector('[data-of-barra]');
+  let estado = 'idle', auto = 0, tEstado = 0;
+  const lenis = () => EV.home && EV.home.lenis;
+  const irA = y => { const l = lenis(); if (l) l.scrollTo(y, { immediate: true, force: true }); else window.scrollTo(0, y); };
+  const ABAJO = new Set([' ', 'Spacebar', 'PageDown', 'ArrowDown', 'End']), ARRIBA = new Set(['PageUp', 'ArrowUp', 'Home']);
+  const enCampo = e => e.target && e.target.closest && e.target.closest('input, textarea, select, [contenteditable]');
+  const bloqueado = () => estado === 'play' || estado === 'quieta' || estado === 'salida';
+  // un gesto: dir = 1 hacia abajo, -1 hacia arriba
+  function gesto(dir) {
+    if (dir < 0 && (estado === 'play' || estado === 'quieta')) { soltar('idle'); return; }   // sube: desbloquea y deja la oficina como está
+    if (dir > 0 && estado === 'quieta' && tEstado > .35) { estado = 'salida'; tEstado = 0; }  // el siguiente gesto cierra
+  }
+  let y0Toque = null;
+  const rueda = e => { if (!bloqueado()) return; e.preventDefault(); if (Math.abs(e.deltaY) > 2) gesto(Math.sign(e.deltaY)); };
+  const toqueIni = e => { y0Toque = e.touches[0] ? e.touches[0].clientY : null; };
+  const toque = e => { if (!bloqueado()) return; e.preventDefault(); if (y0Toque == null || !e.touches[0]) return; const d = y0Toque - e.touches[0].clientY; if (Math.abs(d) > 24) { y0Toque = null; gesto(Math.sign(d)); } };
+  const tecla = e => {
+    if (!bloqueado() || enCampo(e)) return;
+    if (ABAJO.has(e.key)) { e.preventDefault(); gesto(1); } else if (ARRIBA.has(e.key)) { e.preventDefault(); gesto(-1); }
+  };
+  function bloquear() {
+    irA(top);
+    const l = lenis(); if (l) l.stop(); else document.documentElement.style.overflow = 'hidden';
+    addEventListener('wheel', rueda, { passive: false, capture: true });
+    addEventListener('touchstart', toqueIni, { passive: true, capture: true });
+    addEventListener('touchmove', toque, { passive: false, capture: true });
+    addEventListener('keydown', tecla, { capture: true });
+  }
+  function soltar(siguiente) {
+    estado = siguiente;
+    removeEventListener('wheel', rueda, { capture: true });
+    removeEventListener('touchstart', toqueIni, { capture: true });
+    removeEventListener('touchmove', toque, { capture: true });
+    removeEventListener('keydown', tecla, { capture: true });
+    const l = lenis(); if (l) l.start(); else document.documentElement.style.overflow = '';
+    track.classList.remove('is-play');
+    if (siguiente === 'done') track.classList.add('is-hecha');
+  }
+  function entrar() {
+    bloquear(); tEstado = 0;
+    estado = auto < FIN ? 'play' : 'quieta';       // si se subió a medias, sigue donde estaba
+    track.classList.add('is-play');
+  }
+  track.classList.add('is-auto');
+  if (pasada || scrollY() > top + 4) { estado = 'done'; auto = 1; track.classList.add('is-hecha'); }
+
+  const avanzar = (y, dt) => {
+    tEstado += dt;
+    if (estado === 'idle') {
+      if (y >= top - 1) {
+        // cruzar la oficina en un salto de ancla (o de golpe) no arranca la visita
+        if ((EV.home && EV.home.saltando) || y > top + vh * .6) { estado = 'done'; auto = 1; track.classList.add('is-hecha'); }
+        else entrar();
+      }
+    }
+    if (bloqueado() && Math.abs(y - top) > 1) irA(top);                       // la página no se mueve
+    if (estado === 'play') { auto = Math.min(FIN, auto + dt * FIN / AUTO_DUR); if (auto >= FIN) { estado = 'quieta'; tEstado = 0; } }
+    if (estado === 'salida') { auto = Math.min(1, auto + dt * (1 - FIN) / SALIDA); if (auto >= 1) soltar('done'); }
+    tl.progreso(auto);
+    if (barra) barra.style.transform = 'scaleX(' + Math.min(1, auto / FIN).toFixed(4) + ')';
+  };
+  // Solo lectura (QA): el estado de la visita.
+  Object.defineProperty(EV.oficina, 'estado', { get: () => estado });
+  Object.defineProperty(EV.oficina, 'auto', { get: () => auto });
+
   new IntersectionObserver(es => { running = es[0].isIntersecting; if (!running) EV.cabeceraOscura = false; }, { rootMargin: '300px' }).observe(track);
   const frame = dt => {
-    if (!running) return;
-    const y = leer();
+    if (!running && estado !== 'play') return;
+    const y = scrollY();
+    avanzar(y, dt);
     tl.update(dt);
     E.renderer.render(E.scene, E.camera);
     if (tl.hovered !== cursor) { cursor = tl.hovered; cv.style.cursor = cursor ? 'pointer' : ''; }

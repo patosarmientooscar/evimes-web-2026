@@ -1,16 +1,11 @@
 /* ==========================================================================
-   Panel gris (lo común). "Qué hacemos" (bento) está en css/bento.css;
-   Trabajo selecto + la oficina, en css/oficina.css; "Con quién trabajamos"
-   (la última sección del gris), en css/con-quien.css.
+   Panel gris de la oficina (oficina.html, con css/oficina.css). Los grises de
+   la home son lisos y con su propio CSS (css/lateral.css, css/para-quien.css).
    ========================================================================== */
 .panel {
   --tinta-2: rgb(11 15 26 / 0.7);               /* secundario sobre el gris ≥ 6:1 */
   padding-top: clamp(64px, 11vh, 120px);
   padding-bottom: clamp(64px, 10vh, 120px);
-  /* El gris termina después de "Con quién" con el borde inferior redondeado:
-     debajo vuelve el fondo global (tubos + rayos) para Planes y Contacto. */
-  border-bottom-left-radius: 30px;
-  border-bottom-right-radius: 30px;
 }
 /* Foco visible sobre el gris: el cian no tiene contraste aquí. */
 .panel :focus-visible { outline: 2px solid var(--tinta-oscura); outline-offset: 3px; }

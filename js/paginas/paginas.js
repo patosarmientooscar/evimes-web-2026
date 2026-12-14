@@ -1,5 +1,5 @@
 /* ==========================================================================
-   paginas/paginas.js — lo común de servicios, proyectos, planes y contacto.
+   paginas/paginas.js — lo común de servicios, planes y contacto.
    · Textos: [data-sp] ← EVIMES_SERVICIOS_PAGINA · [data-pl] ← EVIMES_PLANES_PAGINA
      · [data-pr] ← EVIMES_PROYECTOS_PAGINA · [data-ct] ← EVIMES_CONTACTO_PAGINA
      (rutas con puntos; *-parrafos / *-lista repintan bloques enteros).
@@ -8,7 +8,7 @@
    · Entrada con scroll (IntersectionObserver, solo transform/opacity):
      [data-lineas] sube línea a línea con máscara (se parte en líneas reales
      según el ancho), las listas aparecen escalonadas y las secciones grises
-     ([data-cubre]) suben a su sitio.
+     ([data-cubre]) están en su sitio desde el principio (no suben).
    · "Cómo trabajamos": la línea cian se dibuja con el scroll (scaleX; en
      móvil, scaleY), dentro de gsap.ticker (el bucle único) con posiciones
      cacheadas.
@@ -32,7 +32,6 @@
   }
   textos('data-sp', window.EVIMES_SERVICIOS_PAGINA);
   textos('data-pl', window.EVIMES_PLANES_PAGINA);
-  textos('data-pr', window.EVIMES_PROYECTOS_PAGINA);
   textos('data-ct', window.EVIMES_CONTACTO_PAGINA);
 
   /* ---------- contacto directo (desde config.js) ---------- */
@@ -41,8 +40,13 @@
     var hay = false, wa = cont.querySelector('[data-whatsapp]'), em = cont.querySelector('[data-email]'), tel = cont.querySelector('[data-telefono]');
     if (wa && cfg.whatsapp) { wa.href = 'https://wa.me/' + cfg.whatsapp; wa.hidden = false; hay = true; }
     if (em && cfg.email) { em.href = 'mailto:' + cfg.email; (em.querySelector('[data-valor]') || em).textContent = cfg.email; em.hidden = false; hay = true; }
-    if (tel && cfg.telefono) { tel.href = cfg.telefonoHref || ('tel:' + cfg.telefono.replace(/\s/g, '')); tel.textContent = cfg.telefono; tel.hidden = false; hay = true; }
+    if (tel && cfg.telefono) { tel.href = cfg.telefonoHref || ('tel:' + cfg.telefono.replace(/\s/g, '')); (tel.querySelector('[data-valor]') || tel).textContent = cfg.telefono; tel.hidden = false; hay = true; }
     cont.hidden = !hay;
+  });
+
+  /* ---------- índice de servicios: al hacer clic la barra se completa (el scroll suave lo hace fondo.js) ---------- */
+  $$('.sp-indice a').forEach(function (a) {
+    a.addEventListener('click', function () { a.classList.add('is-ir'); setTimeout(function () { a.classList.remove('is-ir'); }, 1100); });
   });
 
   /* ---------- acordeones ---------- */

@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Laboratorio | Evimes · Nuestra oficina en 3D</title>
+  <meta name="description" content="Entra en la oficina de Evimes en 3D y recórrela zona por zona: páginas web, animaciones 3D, desarrollo y software y agentes de IA. Diseño web a medida en Madrid.">
+  <link rel="canonical" href="https://evimesweb.com/laboratorio.html">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <meta name="theme-color" content="#08090b">
+  <meta name="robots" content="index, follow">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="es_ES">
+  <meta property="og:site_name" content="Evimes">
+  <meta property="og:url" content="https://evimesweb.com/laboratorio.html">
+  <meta property="og:title" content="Laboratorio | Evimes · Nuestra oficina en 3D">
+  <meta property="og:description" content="Recorre la oficina de Evimes en 3D: webs, animaciones 3D, software y agentes de IA, zona por zona.">
+  <meta property="og:image" content="https://evimesweb.com/assets/onda/onda-og.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Bandas de cromo con la forma de la línea del monograma de Evimes sobre fondo navy.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Laboratorio | Evimes · Nuestra oficina en 3D">
+  <meta name="twitter:description" content="Recorre la oficina de Evimes en 3D: webs, animaciones 3D, software y agentes de IA, zona por zona.">
+  <meta name="twitter:image" content="https://evimesweb.com/assets/onda/onda-og.jpg">
+  <!-- Con JS, la sala; sin JS (o sin WebGL: js/lab/sala.js pone html.sala-sin-3d), solo el texto de debajo. -->
+  <script>document.documentElement.classList.add('js');</script>
+  <link rel="preload" href="assets/fonts/schibsted-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <!-- "three" = la MISMA URL que el resto de la web (un solo Three.js 0.160.0) y sus addons (RoomEnvironment, RoundedBoxGeometry). -->
+  <script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/" } }</script>
+  <link rel="stylesheet" href="css/fonts.css?v=cd0327a6">
+  <link rel="stylesheet" href="css/tokens.css?v=876195f2">
+  <link rel="stylesheet" href="css/base.css?v=167b6749">
+  <link rel="stylesheet" href="css/home.css?v=9492dbc6">
+  <link rel="stylesheet" href="css/lab-sala.css?v=73e1613f">
+</head>
+<body class="inicio lab-sala-pag">
+  <a class="skip-link" href="#sin-3d">Saltar al contenido</a>
+
+  <!-- ===== Cabecera (la misma en todas las páginas) ===== -->
+  <header class="cabecera">
+    <a class="cabecera__marca" href="index.html" aria-label="Evimes, inicio">EVIMES</a>
+    <button class="cabecera__abrir" type="button" aria-expanded="false" aria-controls="cabecera-nav"><svg viewBox="0 0 28 28" aria-hidden="true" focusable="false"><path d="M4 11.5C10 14 15 7.5 24 9.5"/><path d="M4 18.5C10 21 15 14.5 24 16.5"/></svg></button>
+    <nav class="cabecera__nav" id="cabecera-nav" aria-label="Principal">
+      <ul>
+        <li><a href="laboratorio.html" aria-current="page"><span class="sl">Laboratorio</span><small>Ven a probarlo</small></a></li>
+        <li><a href="planes.html"><span class="sl">Planes</span><small>Webs desde 150&nbsp;€</small></a></li>
+        <li><a href="contacto.html"><span class="sl">Contacto</span><small>Cuéntanos tu idea</small></a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main id="contenido">
+    <!-- ===== La sala 3D (prototipo aprobado: Downloads/evimes-laboratorio-farol/sala.html) =====
+         js/lab/sala.js monta el canvas aquí dentro. Una zona por gesto (rueda), flechas y la barra de zonas.
+         Debajo, lo mismo en texto. Estilos: css/lab-sala.css -->
+    <section class="sala" aria-labelledby="sala-h1">
+      <!-- el etalonaje encima del canvas (que sala.js pone primero): viñeta, sombra abajo para el texto y desenfoque en los bordes -->
+      <div class="sala-grado" aria-hidden="true"></div>
+      <div class="sala-foco" aria-hidden="true"></div>
+      <div class="top">
+        <div>
+          <h1 id="sala-h1" class="sr-only">Laboratorio: sala 3D</h1>
+          <a class="sala-leer" href="#sin-3d">Qué hay en cada zona<svg viewBox="0 0 100 100" aria-hidden="true" focusable="false"><path d="M50 4V92M14 58L50 94L86 58"/></svg></a>
+        </div>
+        <p>Arrastra para mirar · toca una zona</p>
+      </div>
+      <div class="zone" id="zone" aria-live="polite"><div class="n" id="zn">00</div><h2 id="zh">La sala</h2></div>
+      <!-- "Habla con Farol" (lleva a la zona 04, donde se abre el chat). Sin botón Volver ni minimapa: la barra de zonas hace las dos cosas. -->
+      <button class="ask" id="ask" type="button"><i aria-hidden="true"></i>Habla con Farol</button>
+      <nav class="sala-nav" id="sala-nav" aria-label="Zonas de la sala"></nav>
+      <div class="load" id="load">Abriendo la puerta…</div>
+    </section>
+
+    <!-- ===== Lo que hay en cada zona, sin 3D (para Google y para quien no puede con WebGL) =====
+         Textos de la antigua servicios.html (js/data/servicios-pagina.js). Sin clientes, cifras ni resultados. -->
+    <section class="sala-texto" id="sin-3d" aria-labelledby="sin-3d-t">
+      <div class="sala-texto__cab">
+        <h2 id="sin-3d-t">Qué hay en cada zona</h2>
+        <p>Webs, 3D, posicionamiento e inteligencia artificial. Todo hecho a mano en Madrid, por un equipo pequeño que responde.</p>
+      </div>
+      <ol class="sala-zonas">
+        <li class="sala-zona" id="entrada">
+          <div><span class="sala-zona__n">00</span><h3>La sala</h3><span class="sala-zona__k">Entrada</span></div>
+          <div class="sala-zona__t">
+            <p>La puerta de nuestra oficina. Desde aquí se ve todo el laboratorio: la mesa de las webs, la mesa redonda del 3D, el despacho de cristal del software y, al fondo, la plataforma del agente de IA.</p>
+            <p>Escuchamos, diseñamos y construimos: una llamada para entender tu negocio, la propuesta antes de programar nada y el desarrollo por fases, que ves avanzar en un enlace privado.</p>
+          </div>
+        </li>
+        <li class="sala-zona" id="webs">
+          <div><span class="sala-zona__n">01</span><h3>Páginas web</h3><span class="sala-zona__k">Webs</span></div>
+          <div class="sala-zona__t">
+            <p><strong>Webs a medida que cargan rápido y venden.</strong> Diseñamos y programamos cada web a mano, desde cero. Sin plantillas, sin constructores visuales y sin código que no necesitas.</p>
+            <p>El resultado es una web rápida, que se ve perfecta en cualquier pantalla y que lleva a cada visita hacia lo que te importa: una llamada, una reserva, una venta.</p>
+            <ul>
+              <li>Diseño a medida (UI/UX)</li>
+              <li>Adaptada a móvil, tablet y escritorio</li>
+              <li>Velocidad optimizada (Core Web Vitals)</li>
+              <li>Formularios, WhatsApp y reservas</li>
+              <li>Textos legales y cookies</li>
+              <li>Cambios cuando los necesites</li>
+            </ul>
+            <p><strong>Que te encuentren cuando te buscan.</strong> Trabajamos el SEO desde el código, el contenido y tu ficha de Google para que aparezcas en Google, en Maps y en las respuestas de la IA. Sin prometer primeras posiciones y sin atajos que luego penalizan.</p>
+            <ul>
+              <li>SEO técnico y velocidad</li>
+              <li>SEO local en Madrid</li>
+              <li>Google Business Profile</li>
+              <li>Datos estructurados (schema)</li>
+              <li>Optimización para respuestas de IA (AEO/GEO)</li>
+            </ul>
+            <p><a href="planes.html">Ver planes y precios</a></p>
+          </div>
+        </li>
+        <li class="sala-zona" id="3d">
+          <div><span class="sala-zona__n">02</span><h3>Animaciones 3D</h3><span class="sala-zona__k">3D</span></div>
+          <div class="sala-zona__t">
+            <p><strong>Lo que hace que se queden mirando.</strong> Three.js, WebGL y GSAP para webs que se recuerdan: objetos 3D que reaccionan al ratón, recorridos con el scroll y escenas que cuentan tu marca.</p>
+            <p>Todo optimizado para que vaya fluido también en el móvil, con una versión ligera para quien prefiera menos movimiento.</p>
+            <ul>
+              <li>Escenas y objetos 3D a medida</li>
+              <li>Animaciones con scroll (scrollytelling)</li>
+              <li>Interacción con ratón y táctil</li>
+              <li>Shaders y efectos de luz</li>
+              <li>Modelos optimizados (glTF)</li>
+              <li>Versión ligera y accesible</li>
+            </ul>
+            <p><a href="laboratorio/experimentos.html">Ver los experimentos del laboratorio</a>: ondas, red, destello y oficina, en vivo.</p>
+          </div>
+        </li>
+        <li class="sala-zona" id="software">
+          <div><span class="sala-zona__n">03</span><h3>Desarrollo y software</h3><span class="sala-zona__k">Software</span></div>
+          <div class="sala-zona__t">
+            <p><strong>Herramientas que trabajan por ti.</strong> Desarrollo a mano, en HTML/JS o React según el proyecto, y herramientas conectadas a lo que ya usas.</p>
+            <p>Empezamos por lo que más tiempo te quita y lo automatizamos, con supervisión humana donde hace falta.</p>
+            <ul>
+              <li>Automatización de tareas repetitivas</li>
+              <li>Integraciones (APIs, Google, CRM)</li>
+              <li>Paneles internos a medida</li>
+              <li>Formación a tu equipo</li>
+            </ul>
+          </div>
+        </li>
+        <li class="sala-zona" id="agente">
+          <div><span class="sala-zona__n">04</span><h3>Agente IA</h3><span class="sala-zona__k">Agente</span></div>
+          <div class="sala-zona__t">
+            <p><strong>Agentes, bots y automatizaciones con IA</strong> conectados a lo que ya usas: WhatsApp, correo, reservas y hojas de cálculo. En la plataforma del fondo de la sala flota Farol, el agente del laboratorio.</p>
+            <ul>
+              <li>Chatbots para web y WhatsApp</li>
+              <li>Agentes que responden y clasifican</li>
+            </ul>
+          </div>
+        </li>
+      </ol>
+      <a class="portada__cta" href="contacto.html"><span>Cuéntanos tu idea</span><span class="portada__cta-f" aria-hidden="true"><svg viewBox="0 0 100 100" focusable="false"><path d="M4 50H92M58 14L94 50L58 86"/></svg></span></a>
+    </section>
+  </main>
+
+  <!-- ===== Pie ===== -->
+  <footer class="pie">
+    <div class="pie__firma">
+      <p>© 2026 Evimes · Madrid</p>
+      <a class="pie__lab" href="laboratorio.html" aria-current="page">Laboratorio</a>
+    </div>
+    <nav aria-label="Textos legales">
+      <ul class="pie__legales">
+        <li><a href="aviso-legal.html">Aviso legal</a></li>
+        <li><a href="terminos.html">Términos</a></li>
+        <li><a href="privacidad.html">Privacidad</a></li>
+        <li><a href="cookies.html">Cookies</a></li>
+      </ul>
+    </nav>
+  </footer>
+
+  <script defer src="js/ui/menu.js?v=a965b31b"></script>
+  <!-- antes de la sala: el contacto y la url del agente (config.js) y lo que sabe Farol sin IA -->
+  <script src="js/config.js?v=0bb8c477"></script>
+  <script src="js/data/agente-conocimiento.js?v=927feb04"></script>
+  <script type="module" src="js/lab/sala.js?v=7dd10581"></script>
+  <script type="module" src="js/ui/scramble.js?v=7208b895"></script>
+  <script defer src="js/ui/panel.js?v=f54d0923"></script>
+</body>
+</html>

@@ -8,7 +8,7 @@
   <link rel="canonical" href="https://evimesweb.com/contacto.html">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
-  <meta name="theme-color" content="#080b14">
+  <meta name="theme-color" content="#e6e4df">
   <meta name="robots" content="index, follow">
   <meta property="og:type" content="website">
   <meta property="og:locale" content="es_ES">
@@ -54,106 +54,81 @@
       if (window.matchMedia) matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change', function () { if (!q) location.reload(); });
     })();
   </script>
-  <link rel="preload" as="image" type="image/webp" href="assets/onda/onda-movil.webp" media="(max-width: 719px)">
-  <link rel="preload" as="image" type="image/webp" href="assets/onda/onda-escritorio.webp" media="(min-width: 720px)">
-  <link rel="preload" href="assets/fonts/fraunces-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/schibsted-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="css/fonts.css">
-  <link rel="stylesheet" href="css/tokens.css">
-  <link rel="stylesheet" href="css/base.css">
-  <link rel="stylesheet" href="css/fondo.css">
-  <link rel="stylesheet" href="css/home.css">
-  <link rel="stylesheet" href="css/contacto.css">
-  <link rel="stylesheet" href="css/paginas-evimes.css">
+  <link rel="stylesheet" href="css/fonts.css?v=cd0327a6">
+  <link rel="stylesheet" href="css/tokens.css?v=876195f2">
+  <link rel="stylesheet" href="css/base.css?v=167b6749">
+  <link rel="stylesheet" href="css/fondo.css?v=24c220a1">
+  <link rel="stylesheet" href="css/home.css?v=9492dbc6">
+  <link rel="stylesheet" href="css/contacto.css?v=19b289bf">
+  <link rel="stylesheet" href="css/lateral.css?v=9a0d2676">
+  <link rel="stylesheet" href="css/paginas-gris.css?v=7603ce12">
 </head>
-<body class="inicio pag pag--contacto" data-fondo-op="0.5">
+<body class="inicio pag pag--contacto pag--gris">
+  <div class="bg-grid" aria-hidden="true"></div>
   <a class="skip-link" href="#contenido">Saltar al contenido</a>
 
-  <!-- ===== Fondo global (el mismo de la home): rayos (2D) + la onda de cromo (Three.js) + grano ===== -->
-  <div class="fondo" aria-hidden="true">
-    <canvas class="fondo__rayos"></canvas>
-    <picture class="fondo__fija">
-      <source media="(max-width: 719px)" type="image/webp" srcset="assets/onda/onda-movil.webp">
-      <img src="assets/onda/onda-escritorio.webp" alt="" width="1920" height="1080" decoding="async" fetchpriority="high">
-    </picture>
-    <canvas class="fondo__onda"></canvas>
-  </div>
-  <div class="grano" aria-hidden="true"></div>
-
-  <!-- ===== Cabecera flotante de cristal (la misma en todas las páginas) ===== -->
-  <header class="cabecera">
-    <a class="cabecera__marca" href="index.html" aria-label="Evimes, inicio" data-logo="wordmark"></a>
+  <!-- ===== Cabecera (la misma en todas las páginas): EVIMES a la izquierda y los enlaces centrados en una píldora de cristal. En móvil, "Menú" a la derecha. Sobre el gris, is-clara (js/paginas/gris.js) ===== -->
+  <header class="cabecera is-clara">
+    <a class="cabecera__marca" href="index.html" aria-label="Evimes, inicio">EVIMES</a>
+    <button class="cabecera__abrir" type="button" aria-expanded="false" aria-controls="cabecera-nav"><svg viewBox="0 0 28 28" aria-hidden="true" focusable="false"><path d="M4 11.5C10 14 15 7.5 24 9.5"/><path d="M4 18.5C10 21 15 14.5 24 16.5"/></svg></button>
     <nav class="cabecera__nav" id="cabecera-nav" aria-label="Principal">
       <ul>
-        <li><a href="servicios.html" data-scramble><span class="sl">Servicios</span></a></li>
-        <li><a href="proyectos.html" data-scramble><span class="sl">Proyectos</span></a></li>
-        <li><a href="planes.html" data-scramble><span class="sl">Planes</span></a></li>
-        <li><a href="contacto.html" data-scramble aria-current="page"><span class="sl">Contacto</span></a></li>
+        <li><a href="laboratorio.html"><span class="sl">Laboratorio</span><small>Ven a probarlo</small></a></li>
+        <li><a href="planes.html"><span class="sl">Planes</span><small>Webs desde 150&nbsp;€</small></a></li>
+        <li><a href="contacto.html" aria-current="page"><span class="sl">Contacto</span><small>Cuéntanos tu idea</small></a></li>
       </ul>
     </nav>
-    <a class="pastilla cabecera__cta" href="contacto.html" data-scramble><span class="sl">Pide tu propuesta</span></a>
-    <button class="cabecera__abrir" type="button" aria-expanded="false" aria-controls="cabecera-nav">
-      <span class="sr-only">Menú</span>
-      <span class="cabecera__lineas" aria-hidden="true"><span></span><span></span></span>
-    </button>
   </header>
 
-  <main id="contenido">
-    <!-- BORRADOR: textos en js/data/contacto-pagina.js -->
-    <!-- 1 · Cabecera -->
-    <section class="pag-hero pag-hero--contacto" aria-labelledby="h1">
-      <h1 class="display pag-hero__titulo" id="h1" data-ct="hero.titulo" data-lineas>¿Hacemos que se te vea?</h1>
-      <p class="pag-hero__texto" data-ct="hero.texto">Cuéntanos qué necesitas. Te respondemos con una propuesta clara.</p>
-    </section>
+  <!-- Página gris y vertical (desde antes-planes-contacto): css/paginas-gris.css. El formulario es el de siempre
+       (js/contacto/form.js + css/contacto.css), en tinta y quieto. -->
+  <main id="contenido" class="gp gp--contacto">
+    <div class="gp-contacto">
+      <div class="gp-contacto__cab">
+        <h1 class="gp-display gp-contacto__titulo" data-letras>¿Hacemos que se te vea?</h1>
+        <p class="gp-contacto__texto">Cuéntanos qué necesitas. Te respondemos con una propuesta clara.</p>
+        <!-- email, teléfono y WhatsApp salen de js/config.js (js/paginas/paginas.js); vacíos, no se pintan -->
+        <div class="gp-directo" data-directo hidden>
+          <a data-email href="#" hidden><span class="gp-et">Email</span><span data-valor></span></a>
+          <a data-telefono href="#" hidden><span class="gp-et">Teléfono</span><span data-valor></span></a>
+          <a data-whatsapp href="#" target="_blank" rel="noopener" hidden><span class="gp-et">WhatsApp</span><span>Escríbenos</span></a>
+        </div>
+      </div>
 
-    <!-- 2 · Formulario (el de la home: Web3Forms, clave en js/config.js) + contacto directo -->
-    <section class="contacto contacto--pagina" id="formulario" aria-label="Formulario de contacto">
-      <div class="contacto__form" data-form-caja>
-        <form class="form" data-form data-form-ir="formulario" novalidate aria-describedby="form-nota">
+      <section class="gp-contacto__form contacto__form" id="formulario" aria-label="Formulario de contacto" data-form-caja>
+        <!-- solo con ?plan=… (los botones de planes.html): js/paginas/gris.js lo enseña; la × lo quita -->
+        <p class="gp-elegido" data-plan-elegido hidden>Plan elegido: <b data-plan-nombre></b><button type="button" aria-label="Quitar el plan elegido"><svg viewBox="0 0 12 12" aria-hidden="true" focusable="false"><path d="M1 1l10 10M11 1L1 11"/></svg></button></p>
+        <form class="form" data-form novalidate aria-describedby="form-nota">
           <!-- trampa para bots (Web3Forms): oculta para personas y lectores de pantalla -->
           <input class="form__hp" type="checkbox" name="botcheck" tabindex="-1" autocomplete="off" aria-hidden="true">
+          <!-- plan (?plan=… o los botones de los planes) y perfil (los CTA de Con quién): ocultos -->
+          <input type="hidden" name="plan" value="">
+          <input type="hidden" name="perfil" value="">
 
           <div class="campo">
-            <input class="campo__input" id="f-nombre" name="nombre" type="text" autocomplete="name" required placeholder=" " aria-describedby="f-nombre-err">
             <label class="campo__label" for="f-nombre">Nombre <span aria-hidden="true">*</span></label>
-            <span class="campo__linea" aria-hidden="true"></span>
+            <input class="campo__input" id="f-nombre" name="nombre" type="text" autocomplete="name" required aria-describedby="f-nombre-err">
             <p class="campo__error" id="f-nombre-err"></p>
           </div>
           <div class="campo">
-            <input class="campo__input" id="f-email" name="email" type="email" autocomplete="email" inputmode="email" required placeholder=" " aria-describedby="f-email-err">
+            <label class="campo__label" for="f-empresa">Nombre de la empresa <span aria-hidden="true">*</span></label>
+            <input class="campo__input" id="f-empresa" name="empresa" type="text" autocomplete="organization" required aria-describedby="f-empresa-err">
+            <p class="campo__error" id="f-empresa-err"></p>
+          </div>
+          <div class="campo">
             <label class="campo__label" for="f-email">Email <span aria-hidden="true">*</span></label>
-            <span class="campo__linea" aria-hidden="true"></span>
+            <input class="campo__input" id="f-email" name="email" type="email" autocomplete="email" inputmode="email" required aria-describedby="f-email-err">
             <p class="campo__error" id="f-email-err"></p>
           </div>
           <div class="campo">
-            <input class="campo__input" id="f-telefono" name="telefono" type="tel" autocomplete="tel" inputmode="tel" placeholder=" " aria-describedby="f-telefono-err">
             <label class="campo__label" for="f-telefono">Teléfono <span class="campo__opc">(opcional)</span></label>
-            <span class="campo__linea" aria-hidden="true"></span>
+            <input class="campo__input" id="f-telefono" name="telefono" type="tel" autocomplete="tel" inputmode="tel" aria-describedby="f-telefono-err">
             <p class="campo__error" id="f-telefono-err"></p>
           </div>
-
-          <fieldset class="grupo">
-            <legend class="grupo__legend">Soy…</legend>
-            <div class="grupo__chips">
-              <label class="chip"><input type="radio" name="perfil" value="Agencia creativa"><span>Agencia creativa</span></label>
-              <label class="chip"><input type="radio" name="perfil" value="Negocio local"><span>Negocio local</span></label>
-              <label class="chip"><input type="radio" name="perfil" value="Otro"><span>Otro</span></label>
-            </div>
-          </fieldset>
-          <fieldset class="grupo">
-            <legend class="grupo__legend">Plan que te interesa</legend>
-            <div class="grupo__chips">
-              <label class="chip"><input type="radio" name="plan" value="fundamento"><span>Fundamento</span></label>
-              <label class="chip"><input type="radio" name="plan" value="inmersion"><span>Inmersión</span></label>
-              <label class="chip"><input type="radio" name="plan" value="impacto"><span>Impacto</span></label>
-              <label class="chip"><input type="radio" name="plan" value="aun-no"><span>Aún no lo sé</span></label>
-            </div>
-          </fieldset>
-
           <div class="campo campo--area">
-            <textarea class="campo__input" id="f-mensaje" name="mensaje" rows="4" required placeholder=" " aria-describedby="f-mensaje-err"></textarea>
-            <label class="campo__label" for="f-mensaje">Mensaje <span aria-hidden="true">*</span></label>
-            <span class="campo__linea" aria-hidden="true"></span>
+            <label class="campo__label" for="f-mensaje">Cuéntanos de qué va tu empresa <span class="campo__opc">(opcional)</span></label>
+            <textarea class="campo__input" id="f-mensaje" name="mensaje" rows="3" aria-describedby="f-mensaje-err"></textarea>
             <p class="campo__error" id="f-mensaje-err"></p>
           </div>
 
@@ -164,38 +139,21 @@
           </div>
 
           <div class="form__pie">
-            <button class="pastilla pastilla--grande form__enviar" type="submit" data-scramble><span class="sl">Enviar</span></button>
+            <button class="gp-boton form__enviar" type="submit" data-scramble><span class="sl">Enviar</span></button>
             <p class="form__nota" id="form-nota">Los campos con * son obligatorios.</p>
           </div>
           <div class="form__estado" data-form-estado role="status" aria-live="polite"></div>
         </form>
-      </div>
-
-      <aside class="contacto__lado" aria-labelledby="h-lado">
-        <h2 class="display contacto__lado-t" id="h-lado" data-ct="lado.titulo">Te respondemos personalmente, sin bots.</h2>
-        <!-- WhatsApp y email salen de js/config.js; vacíos, no se muestran -->
-        <div class="contacto__directo" data-directo hidden>
-          <a data-whatsapp href="#" target="_blank" rel="noopener" hidden><span>WhatsApp</span><span aria-hidden="true">→</span></a>
-          <a data-email href="#" hidden><span data-valor>Email</span><span aria-hidden="true">→</span></a>
-        </div>
-        <p class="contacto__lugar" data-ct="lado.lugar">Madrid</p>
-      </aside>
-    </section>
-
-    <!-- 3 · Qué pasa después (gris). "Llamada de 20 minutos": BORRADOR -->
-    <section class="despues despues--gris" id="despues" aria-labelledby="h-despues" data-cubre>
-      <h2 class="display despues__titulo" id="h-despues" data-ct="despues.titulo" data-lineas>Qué pasa después</h2>
-      <ol class="despues__lista" data-escalona>
-        <li><span class="despues__n">01</span><h3 class="display" data-ct="despues.pasos.0.titulo">Te escribimos</h3><p data-ct="despues.pasos.0.texto">Leemos tu mensaje y te contestamos nosotros, por email o por WhatsApp.</p></li>
-        <li><span class="despues__n">02</span><h3 class="display" data-ct="despues.pasos.1.titulo">Llamada de 20 minutos</h3><p data-ct="despues.pasos.1.texto">Hablamos de tu negocio, de lo que necesitas y de cómo lo haríamos.</p></li>
-        <li><span class="despues__n">03</span><h3 class="display" data-ct="despues.pasos.2.titulo">Propuesta clara</h3><p data-ct="despues.pasos.2.texto">Te enviamos qué haremos, en qué plazos y cuánto cuesta. Por escrito y sin letra pequeña.</p></li>
-      </ol>
-    </section>
+      </section>
+    </div>
   </main>
 
   <!-- ===== Pie ===== -->
   <footer class="pie">
-    <p>© 2026 Evimes · Madrid</p>
+    <div class="pie__firma">
+      <p>© 2026 Evimes · Madrid</p>
+      <a class="pie__lab" href="laboratorio.html">Laboratorio</a>
+    </div>
     <nav aria-label="Textos legales">
       <ul class="pie__legales">
         <li><a href="aviso-legal.html">Aviso legal</a></li>
@@ -206,18 +164,16 @@
     </nav>
   </footer>
 
-  <!-- Librerías (diferidas). Three.js 0.160.0 lo importa js/fondo/onda.js al primer gesto. -->
+  <!-- Sin Three.js ni Lenis: scroll normal. GSAP solo para el bucle (gsap.ticker) de las letras del título. -->
   <script defer src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
-  <script defer src="https://unpkg.com/lenis@1.1.20/dist/lenis.min.js"></script>
-  <script defer src="js/config.js"></script>
-  <script defer src="js/brand.js"></script>
-  <script defer src="js/engine/util.js"></script>
-  <script defer src="js/fondo/rayos.js"></script>
-  <script defer src="js/fondo/onda.js"></script>
-  <script defer src="js/fondo/fondo.js"></script>
-  <script defer src="js/data/contacto-pagina.js"></script>
-  <script defer src="js/contacto/form.js"></script>
-  <script defer src="js/paginas/paginas.js"></script>
-  <script type="module" src="js/ui/scramble.js"></script>
+  <script defer src="js/config.js?v=0bb8c477"></script>
+  <script defer src="js/ui/menu.js?v=a965b31b"></script>
+  <script defer src="js/contacto/form.js?v=3a442ba9"></script>
+  <script defer src="js/paginas/paginas.js?v=b0938ecc"></script>
+  <script defer src="js/recorrido.js?v=bf8069c0"></script>
+  <script defer src="js/paginas/letras.js?v=2604ef03"></script>
+  <script defer src="js/paginas/gris.js?v=a591799d"></script>
+  <script type="module" src="js/ui/scramble.js?v=7208b895"></script>
+  <script defer src="js/ui/panel.js?v=f54d0923"></script>
 </body>
 </html>

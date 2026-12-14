@@ -20,7 +20,7 @@ window.EVIMES_SERVICIOS_PAGINA = {
         'Diseñamos y programamos cada web a mano, desde cero. Sin plantillas, sin constructores visuales y sin código que no necesitas.',
         'El resultado es una web rápida, que se ve perfecta en cualquier pantalla y que lleva a cada visita hacia lo que te importa: una llamada, una reserva, una venta.'
       ],
-      incluye: ['Diseño a medida (UI/UX)', 'Desarrollo a mano, HTML/JS o React según el proyecto', 'Adaptada a móvil, tablet y escritorio', 'Velocidad optimizada (Core Web Vitals)', 'Formularios, WhatsApp y reservas', 'Textos legales y cookies', 'Te enseñamos a editar tus contenidos'],
+      incluye: ['Diseño a medida (UI/UX)', 'Desarrollo a mano, HTML/JS o React según el proyecto', 'Adaptada a móvil, tablet y escritorio', 'Velocidad optimizada (Core Web Vitals)', 'Formularios, WhatsApp y reservas', 'Textos legales y cookies', 'Cambios cuando los necesites'],
       ctas: [{ texto: 'Ver planes y precios', href: 'planes.html' }, { texto: 'Pide tu propuesta', href: 'contacto.html' }]
     },
     {
@@ -31,10 +31,10 @@ window.EVIMES_SERVICIOS_PAGINA = {
         'Todo optimizado para que vaya fluido también en el móvil, con una versión ligera para quien prefiera menos movimiento.'
       ],
       incluye: ['Escenas y objetos 3D a medida', 'Animaciones con scroll (scrollytelling)', 'Interacción con ratón y táctil', 'Shaders y efectos de luz', 'Modelos optimizados (glTF)', 'Versión ligera y accesible'],
-      ctas: [{ texto: 'Pide tu propuesta', href: 'contacto.html' }, { texto: 'Ver un proyecto', href: 'proyectos.html#disco' }]
+      ctas: [{ texto: 'Pide tu propuesta', href: 'contacto.html' }, { texto: 'Ver un proyecto', href: 'index.html#para-quien' }]
     },
     {
-      id: 'seo', kind: 'pin', num: '03', nombre: 'Posicionamiento',
+      id: 'seo', kind: 'seo', num: '03', nombre: 'Posicionamiento',
       frase: 'Que te encuentren cuando te buscan.',
       parrafos: [
         'Una web que nadie encuentra no existe. Trabajamos el SEO desde el código, el contenido y tu ficha de Google para que aparezcas en Google, en Maps y en las respuestas de la IA.',

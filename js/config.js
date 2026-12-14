@@ -96,6 +96,11 @@ window.EVIMES_CONFIG = {
   // Formulario de contacto (Web3Forms: web3forms.com → pon tu email → te mandan la clave).
   // Vacía: el formulario valida pero al enviar dice 'Formulario en configuración'.
   WEB3FORMS_KEY: '',
+
+  // Farol, el agente del laboratorio (js/lab/chat.js). LO RELLENA OSCAR: la url de la función
+  // serverless (tools/agente-worker.js, en Cloudflare; la clave vive allí, nunca aquí).
+  // Vacía: el chat responde con los textos fijos de js/data/agente-conocimiento.js.
+  agente: { url: '' },
   redes: {
     instagram: '',
     linkedin: '',
@@ -103,7 +108,6 @@ window.EVIMES_CONFIG = {
   },
   urls: {
     home: './',
-    proyectos: 'proyectos.html',
     planes: 'planes.html',
     avisoLegal: 'aviso-legal.html',
     terminos: 'terminos.html',

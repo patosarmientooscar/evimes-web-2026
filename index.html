@@ -9,7 +9,7 @@
   <link rel="canonical" href="https://evimesweb.com/">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
-  <meta name="theme-color" content="#080b14">
+  <meta name="theme-color" content="#0b0c0f">
   <meta name="robots" content="index, follow">
   <meta name="geo.region" content="ES-MD">
   <meta name="geo.placename" content="Madrid">
@@ -51,9 +51,9 @@
     "serviceType": ["Diseño web", "Tiendas online", "SEO", "Software e IA", "Automatización de servicios"],
     "priceRange": "€€",
     "makesOffer": [
-      { "@type": "Offer", "name": "Fundamento", "price": "150", "priceCurrency": "EUR", "description": "Para empezar con buena base. Desde 150 €." },
-      { "@type": "Offer", "name": "Inmersión", "price": "500", "priceCurrency": "EUR", "description": "Para destacar y captar clientes." },
-      { "@type": "Offer", "name": "Impacto", "description": "Proyectos a medida. Presupuesto según el proyecto." }
+      { "@type": "Offer", "name": "Fundamento", "price": "150", "priceCurrency": "EUR", "description": "Una landing para conseguir clientes. Desde 150 €." },
+      { "@type": "Offer", "name": "Inmersión", "price": "499", "priceCurrency": "EUR", "description": "Para destacar y captar clientes." },
+      { "@type": "Offer", "name": "Impacto", "description": "Lo que nunca se ha hecho. Presupuesto según el proyecto." }
     ]
   }
   </script>
@@ -68,87 +68,426 @@
       var rm = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
       var c = navigator.connection || {}, lenta = c.saveData || /(^|-)(2g|3g)$/.test(c.effectiveType || '');
       EV.reducedMotion = rm;
+      EV.lenta = !!lenta;
       EV.mode = q === 'fijo' ? 'still' : q === 'cine' ? 'cine' : (rm || lenta) ? 'still' : 'cine';
       document.documentElement.classList.add(EV.mode === 'cine' ? 'is-cine' : 'is-still');
       if (window.matchMedia) matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change', function () { if (!q) location.reload(); });
     })();
   </script>
-  <link rel="preload" as="image" type="image/webp" href="assets/onda/onda-movil.webp" media="(max-width: 719px)">
-  <link rel="preload" as="image" type="image/webp" href="assets/onda/onda-escritorio.webp" media="(min-width: 720px)">
   <link rel="preload" href="assets/fonts/fraunces-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/schibsted-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="css/fonts.css">
-  <link rel="stylesheet" href="css/tokens.css">
-  <link rel="stylesheet" href="css/base.css">
-  <link rel="stylesheet" href="css/fondo.css">
-  <link rel="stylesheet" href="css/home.css">
-  <link rel="stylesheet" href="css/bento.css">
-  <link rel="stylesheet" href="css/gris.css">
-  <link rel="stylesheet" href="css/oficina.css">
-  <link rel="stylesheet" href="css/con-quien.css">
-  <link rel="stylesheet" href="css/contacto.css">
+  <!-- Import map: "three" = la MISMA URL en toda la web (un solo Three.js 0.160.0): la usan js/ondas.js
+       y los addons que importan "three" a secas (RoundedBoxGeometry en js/trabajo-selecto.js). -->
+  <script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js" } }</script>
+  <link rel="stylesheet" href="css/fonts.css?v=cd0327a6">
+  <link rel="stylesheet" href="css/tokens.css?v=876195f2">
+  <link rel="stylesheet" href="css/base.css?v=167b6749">
+  <link rel="stylesheet" href="css/fondo.css?v=24c220a1">
+  <link rel="stylesheet" href="css/home.css?v=9492dbc6">
+  <link rel="stylesheet" href="css/lateral.css?v=9a0d2676">
+  <link rel="stylesheet" href="css/trabajo-selecto.css?v=fe835c7d">
+  <link rel="stylesheet" href="css/para-quien.css?v=bb727c14">
+  <link rel="stylesheet" href="css/cuerpo.css?v=c79f1013">
+  <link rel="stylesheet" href="css/planes-home.css?v=3734cb64">
+  <link rel="stylesheet" href="css/contacto.css?v=19b289bf">
 </head>
-<body class="inicio">
+<body class="inicio inicio--ondas">
+  <!-- Las dos ondas (js/ondas.js): un solo canvas fijo sobre la página; las piezas viven en las anclas [data-ondas]. -->
+  <canvas id="ondas" aria-hidden="true"></canvas>
+  <!-- La cuadrícula. En la home, js/red.js pone su canvas justo detrás (.red-canvas, fijo y a pantalla completa) con el
+       primer gesto sobre una zona negra: la misma cuadrícula, pero reacciona al ratón. -->
+  <div class="bg-grid" aria-hidden="true"></div>
   <a class="skip-link" href="#contenido">Saltar al contenido</a>
 
-  <!-- ===== Fondo global: rayos (2D) + la onda de cromo (Three.js) + grano ===== -->
-  <div class="fondo" aria-hidden="true">
-    <canvas class="fondo__rayos"></canvas>
-    <!-- Póster (hasta el primer gesto) y versión fija: fotograma del propio render. -->
-    <picture class="fondo__fija">
-      <source media="(max-width: 719px)" type="image/webp" srcset="assets/onda/onda-movil.webp">
-      <img src="assets/onda/onda-escritorio.webp" alt="" width="1920" height="1080" decoding="async" fetchpriority="high">
-    </picture>
-    <canvas class="fondo__onda"></canvas>
-  </div>
+  <!-- ===== Fondo: negro con la cuadrícula (.bg-grid) + grano. Desde backup-pre-ondas la home no lleva los tubos. ===== -->
   <div class="grano" aria-hidden="true"></div>
 
-  <!-- ===== Cabecera flotante de cristal ===== -->
+  <!-- ===== Cabecera (la misma en todas las páginas): EVIMES a la izquierda y, a la derecha, las dos ondas, que abren el menú grande ===== -->
   <header class="cabecera">
-    <a class="cabecera__marca" href="#inicio" aria-label="Evimes, inicio" data-logo="wordmark"></a>
+    <a class="cabecera__marca" href="#inicio" aria-label="Evimes, inicio">EVIMES</a>
+    <button class="cabecera__abrir" type="button" aria-expanded="false" aria-controls="cabecera-nav"><svg viewBox="0 0 28 28" aria-hidden="true" focusable="false"><path d="M4 11.5C10 14 15 7.5 24 9.5"/><path d="M4 18.5C10 21 15 14.5 24 16.5"/></svg></button>
     <nav class="cabecera__nav" id="cabecera-nav" aria-label="Principal">
       <ul>
-        <li><a href="servicios.html" data-scramble><span class="sl" data-c="inicio.menu.servicios">Servicios</span></a></li>
-        <li><a href="proyectos.html" data-scramble><span class="sl" data-c="inicio.menu.proyectos">Proyectos</span></a></li>
-        <li><a href="planes.html" data-scramble><span class="sl" data-c="inicio.menu.planes">Planes</span></a></li>
-        <li><a href="contacto.html" data-scramble><span class="sl" data-c="inicio.menu.contacto">Contacto</span></a></li>
+        <li><a href="laboratorio.html"><span class="sl" data-c="inicio.menu.laboratorio">Laboratorio</span><small>Ven a probarlo</small></a></li>
+        <li><a href="planes.html"><span class="sl" data-c="inicio.menu.planes">Planes</span><small>Webs desde 150&nbsp;€</small></a></li>
+        <li><a href="contacto.html"><span class="sl" data-c="inicio.menu.contacto">Contacto</span><small>Cuéntanos tu idea</small></a></li>
       </ul>
     </nav>
-    <a class="pastilla cabecera__cta" href="contacto.html" data-scramble><span class="sl" data-c="inicio.menu.cta">Pide tu propuesta</span></a>
-    <button class="cabecera__abrir" type="button" aria-expanded="false" aria-controls="cabecera-nav">
-      <span class="sr-only">Menú</span>
-      <span class="cabecera__lineas" aria-hidden="true"><span></span><span></span></span>
-    </button>
   </header>
 
   <main id="contenido">
 
-    <!-- ===== Hero ===== -->
-    <section class="portada" id="inicio" aria-labelledby="h1">
-      <div class="portada__texto">
-        <h1 class="display portada__h1" id="h1">
-          <span class="linea"><span data-c="inicio.hero.linea1">Tu negocio merece</span></span>
-          <span class="linea"><span data-c="inicio.hero.linea2">una web a su <span class="accent">altura</span>.</span></span>
-        </h1>
-        <p class="portada__sub aparece" data-c="inicio.hero.sub">Diseño web a medida en Madrid. Webs rápidas, únicas y pensadas para convertir visitas en clientes. Desde 150&nbsp;€.</p>
-        <div class="portada__botones aparece">
-          <a class="pastilla pastilla--grande" href="#contacto" data-scramble><span class="sl" data-c="inicio.hero.cta">Pide tu propuesta</span></a>
-          <a class="enlace" href="#oficina" data-scramble><span class="sl" data-c="inicio.hero.secundario">Ver proyectos</span></a>
+    <!-- ===== Hero (desde backup-pre-ondas; prototipo aprobado Downloads/evimes-home-ondas) =====
+         El H1 es texto HTML, visible desde el primer fotograma (el LCP). .portada__escena es el ancla
+         de las ondas (js/ondas.js): la hélice lenta desde que aparecen (nunca en línea; "helice-cara": arranca de
+         cara y pasa rápido por el canto). Abajo, el texto y un CTA como los cierres de #para-quien. Estilos: css/home.css -->
+    <section class="portada" id="inicio" aria-labelledby="h1" data-red data-red-foco>
+      <h1 class="portada__h1" id="h1"><span class="portada__k">Diseño web en Madrid</span><span class="portada__l portada__l1">Imposible</span><span class="portada__l portada__l2 r">de confundir<span class="punto">.</span></span></h1>
+      <div class="portada__escena" id="heroStage" data-ondas="helice-cara" data-ondas-scale="1.45" data-ondas-scale-movil="1.4" data-ondas-caber data-ondas-tempo=".4" aria-hidden="true"></div>
+      <!-- El primer fotograma de las ondas (assets/onda/ondas-hero-*.webp, sacado del propio render): se ve desde el principio
+           y se funde cuando llega el canvas en vivo. Sin WebGL, versión fija o ahorro de datos, se queda. -->
+      <picture class="portada__poster" aria-hidden="true"><source media="(max-width: 860px)" srcset="assets/onda/ondas-hero-movil.webp"><img src="assets/onda/ondas-hero-escritorio.webp" alt="" width="1554" height="720" decoding="async" fetchpriority="high"></picture>
+      <div class="portada__pie">
+        <div class="portada__texto portada__entra">
+          <p class="portada__lede" data-c="inicio.hero.lede">Webs que no se parecen a ninguna otra: rápidas, a medida y con 3D de verdad, para agencias creativas y negocios locales.</p>
+          <p class="portada__oferta"><a href="planes.html">Webs desde 150&nbsp;€</a><span aria-hidden="true">/</span><a href="#trabajo">Ver el trabajo publicado</a></p>
+        </div>
+        <div class="portada__lado portada__entra">
+          <a class="portada__cta" href="#contacto"><span data-c="inicio.hero.cta">Cuéntanos tu idea</span><span class="portada__cta-f" aria-hidden="true"><svg viewBox="0 0 100 100" focusable="false"><path d="M4 50H92M58 14L94 50L58 86"/></svg></span></a>
         </div>
       </div>
-      <p class="portada__desliza" aria-hidden="true"><i></i><span data-c="inicio.hero.desliza">Desliza</span></p>
     </section>
 
-    <!-- ===== Herramientas ===== -->
+    <!-- ===== Construimos y diseñamos (desde backup-pre-lateral; prototipo Downloads/evimes-lateral) =====
+         Pegada al hero: una línea cruza el negro, se abre en gris y el scroll mueve la pista hacia la izquierda
+         hasta la lista. Todo el texto está aquí; js/lateral.js lo parte en letras y lo escribe al ritmo
+         del scroll. Sin JS, los bloques uno debajo de otro. Estilos: css/lateral.css · JS: js/lateral.js -->
+    <section class="lateral" id="lateral" aria-labelledby="lat-h">
+      <div class="lat-pin">
+        <div class="lat-window is-grey">
+          <div class="lat-track">
+            <div class="lat-panel p-head">
+              <h2 id="lat-h" class="lat-h">Construimos y <br>diseñamos <br>infraestructuras <br>digitales</h2>
+              <span class="lat-hint" aria-hidden="true">Sigue bajando <b>→</b></span>
+            </div>
+            <div class="lat-panel p-text">
+              <p class="lat-p">Ayudamos a empresas a dar forma a experiencias digitales de alto nivel, construidas sobre la combinación de diseño, rendimiento y eficiencia. Lo aplicamos en todo lo que creamos: desde identidades de marca hasta webs con embudos de venta, automatización e IA.</p>
+            </div>
+            <div class="lat-panel p-list">
+              <span class="lat-kick">Lo que hacemos</span>
+              <ul class="lat-list" role="list">
+                <li>Desarrollo web</li>
+                <li>Inmersivo</li>
+                <li>Animación 3D</li>
+                <li>Optimización</li>
+                <li>Software</li>
+                <li>IA</li>
+                <li>Apps</li>
+                <li>Diseño</li>
+                <li>Posicionamiento</li>
+                <li>WebGL</li>
+                <li>Único</li>
+              </ul>
+              <div class="lat-ondas" data-ondas="helice" data-ondas-scale=".7" data-ondas-tempo=".25" aria-hidden="true"></div>
+              <!-- El laboratorio (desde backup-pre-lab): también en el menú y en el pie. -->
+              <a class="lat-lab" href="laboratorio.html"><span>Ver lo que podemos hacer</span><svg viewBox="0 0 100 100" aria-hidden="true" focusable="false"><path d="M4 50H92M58 14L94 50L58 86"/></svg></a>
+            </div>
+          </div>
+          <!-- El cambio de foco (js/lateral.js): la lista se desenfoca y, en el mismo plano, entra el título de #trabajo. -->
+          <div class="lat-foco" aria-hidden="true"><p class="lat-q">Trabajo <br>selecto</p><p class="lat-q2">Tres proyectos publicados. Pocos, y cada uno desde cero.</p></div>
+          <div class="lat-ui" aria-hidden="true"><span class="lat-bar"><i></i></span><span class="lat-count"><b>00</b> / 100</span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== Trabajo selecto (desde backup-pre-trabajo) =====
+         El título entra en foco al final de #lateral; los proyectos suben por encima y se apilan: cada uno se queda
+         quieto y el siguiente lo tapa. "Para quién" lo dice cada card. Para añadir otro, copia un <li>.
+         Estilos: css/cuerpo.css · JS: js/cuerpo.js (y js/trabajo-selecto.js, los portátiles de Disco y LouArte) -->
+    <section class="tr" id="trabajo" aria-labelledby="h-trabajo" data-nav="light">
+      <h2 class="cu-h tr-h" id="h-trabajo">Trabajo selecto</h2>
+
+      <ol class="tr-pila" role="list">
+        <li class="tr-card tr-card--disco">
+          <div class="tr-txt">
+            <p class="tr-estado"><i></i>Publicada<span>Para una agencia creativa</span></p>
+            <h3 class="tr-nombre">Disco Producción</h3>
+            <p class="tr-que">La web de una productora de foto y vídeo de Madrid. Entras con un flash, recorres su estudio en 360° y todo sigue cargando en un momento.</p>
+            <ul class="pq-psi" data-ts-psi role="list" aria-label="PageSpeed Insights de discoproduccion.com">
+                <li class="pq-psi__g" data-k="rendimiento" data-v="99" style="--v:99"><svg viewBox="0 0 120 120" aria-hidden="true"><circle class="pq-psi__pista" cx="60" cy="60" r="54"/><circle class="pq-psi__arco" cx="60" cy="60" r="54"/></svg><b>99</b><span>Rendimiento</span></li>
+                <li class="pq-psi__g" data-k="accesibilidad" data-v="100" style="--v:100"><svg viewBox="0 0 120 120" aria-hidden="true"><circle class="pq-psi__pista" cx="60" cy="60" r="54"/><circle class="pq-psi__arco" cx="60" cy="60" r="54"/></svg><b>100</b><span>Accesibilidad</span></li>
+                <li class="pq-psi__g" data-k="buenasPracticas" data-v="100" style="--v:100"><svg viewBox="0 0 120 120" aria-hidden="true"><circle class="pq-psi__pista" cx="60" cy="60" r="54"/><circle class="pq-psi__arco" cx="60" cy="60" r="54"/></svg><b>100</b><span>Buenas prácticas</span></li>
+                <li class="pq-psi__g" data-k="seo" data-v="100" style="--v:100"><svg viewBox="0 0 120 120" aria-hidden="true"><circle class="pq-psi__pista" cx="60" cy="60" r="54"/><circle class="pq-psi__arco" cx="60" cy="60" r="54"/></svg><b>100</b><span>SEO</span></li>
+              </ul>
+            <p class="tr-nota">PageSpeed Insights, noviembre de 2026</p>
+            <a class="tr-ver" href="https://discoproduccion.com" target="_blank" rel="noopener">Ver la web<span class="sr-only"> de Disco Producción (se abre en otra pestaña)</span></a>
+          </div>
+          <div class="tr-img"><div class="ts-card__escena" data-ts-escena>
+                <img class="ts-card__fija" src="assets/img/trabajo-portatil.jpg" alt="Un portátil negro abierto sobre un bloque de hormigón oscuro, con la portada de la web de Disco Producción en la pantalla." width="1450" height="998" loading="lazy" decoding="async">
+                <canvas aria-hidden="true"></canvas>
+              </div></div>
+        </li>
+
+        <li class="tr-card tr-card--reservas">
+          <div class="tr-txt">
+            <p class="tr-estado"><i></i>Producto propio<span>Para negocios locales</span></p>
+            <h3 class="tr-nombre">EVIMES Reservas</h3>
+            <p class="tr-que">Una app para restaurantes, diseñada y programada por nosotros. La sala en directo, todas las reservas en un sitio y la confirmación por WhatsApp, sola.</p>
+            <a class="tr-ver" href="#contacto" data-perfil="Negocio local">Quiero algo así</a>
+          </div>
+          <!-- La pantalla es una demostración de la interfaz (datos de ejemplo, no de un cliente). -->
+          <div class="tr-img"><div class="pq-phone" role="img" aria-label="La app EVIMES Reservas abierta en un iPhone: la sala en directo con las mesas libres y ocupadas y las próximas reservas">
+                  <div class="pq-phone__isla"></div>
+                  <div class="pq-app" aria-hidden="true">
+                    <div class="pq-app__sb"><span>9:41</span><span class="pq-app__ic"><svg viewBox="0 0 17 11"><rect x="0" y="7" width="3" height="4" rx=".8"/><rect x="4.6" y="4.7" width="3" height="6.3" rx=".8"/><rect x="9.2" y="2.4" width="3" height="8.6" rx=".8"/><rect x="13.8" y="0" width="3" height="11" rx=".8"/></svg><svg viewBox="0 0 26 12"><rect x=".6" y=".6" width="21.8" height="10.8" rx="3.2" fill="none" stroke="currentColor" stroke-width="1.1" opacity=".4"/><rect x="2.3" y="2.3" width="16.4" height="7.4" rx="1.8"/><path d="M24 4.2v3.6c.9-.3 1.5-1 1.5-1.8s-.6-1.5-1.5-1.8z" opacity=".4"/></svg></span></div>
+                    <div class="pq-app__hd"><i></i><div><b>Hoy</b><span>Lunes 23 · Sala principal</span></div></div>
+                    <div class="pq-app__chips"><span><em class="libre"></em>5 libres</span><span><em class="ocupada"></em>3 ocupadas</span><span>21:00</span></div>
+                    <div class="pq-app__sala"><small>Sala en directo</small>
+                      <span class="m">1</span><span class="m o r">2</span><span class="m">3</span><span class="m r">4</span>
+                      <span class="m o">5</span><span class="m r">6</span><span class="m o">7</span><span class="m">8</span>
+                    </div>
+                    <div class="pq-app__lista"><small>Próximas</small>
+                      <div class="pq-app__fila"><b>21:00</b><span>Mesa 4 · 2 personas</span><em>WhatsApp</em></div>
+                      <div class="pq-app__fila"><b>21:30</b><span>Mesa 6 · 4 personas</span><em>Web</em></div>
+                      <div class="pq-app__fila"><b>22:00</b><span>Mesa 1 · 3 personas</span><em>WhatsApp</em></div>
+                    </div>
+                    <div class="pq-app__tab"><span class="on">Inicio</span><span>Reservas</span><span>Ajustes</span></div>
+                  </div>
+                </div></div>
+        </li>
+
+        <li class="tr-card tr-card--lou">
+          <div class="tr-txt">
+            <p class="tr-estado"><i></i>Publicada<span>Para un fotógrafo deportivo</span></p>
+            <h3 class="tr-nombre">LouArte</h3>
+            <p class="tr-que">La web de Lourenço Duarte, fotógrafo deportivo en New Haven (Connecticut). Sus fotos a pantalla completa, una tras otra, y el titular en oro por encima: la imagen manda y la interfaz se aparta.</p>
+            <a class="tr-ver" href="https://patosarmientooscar.github.io/LouArte/" target="_blank" rel="noopener">Ver la web<span class="sr-only"> de LouArte (se abre en otra pestaña)</span></a>
+          </div>
+          <div class="tr-img"><div class="ts-card__escena" data-ts-escena data-ts-hero="assets/img/lou-hero.jpg" data-ts-tinte="#e0a526">
+                <img class="ts-card__fija" src="assets/img/trabajo-portatil-lou.jpg" alt="Un portátil negro abierto sobre un bloque de hormigón oscuro, con la portada de la web de LouArte en la pantalla: un quarterback lanzando el balón y el titular Built for the moment en oro." width="1450" height="998" loading="lazy" decoding="async">
+                <canvas aria-hidden="true"></canvas>
+              </div></div>
+        </li>
+
+      </ol>
+    </section>
+
+    <!-- ===== Cinco cosas que hacemos bien (desde backup-pre-trabajo) =====
+         La lista a la izquierda y, a la derecha, una muestra de cada una. En escritorio la fila activa es la del ratón o
+         la que pasa por el centro; en móvil cada muestra va debajo de su texto. JS: js/cuerpo.js -->
+    <section class="ha" id="hacemos" aria-labelledby="h-hacemos">
+      <h2 class="cu-h" id="h-hacemos" data-escribe>Cinco cosas que hacemos bien</h2>
+      <ul class="ha-lista" role="list">
+        <li class="ha-pastilla" role="presentation" aria-hidden="true"></li>
+        <li class="ha-fila is-activa">
+          <div class="ha-txt"><h3>Diseño web</h3><div><p>Cada página se dibuja desde cero para tu marca. Nada de plantillas.</p><p class="ha-det">Landings, webs de empresa, portfolios y tiendas online</p></div></div>
+          <div class="ha-ver ha-ver--marcas" aria-hidden="true">
+            <div class="mk mk--disco"><b>discoproduccion.com</b><p>Disco Producción</p><img src="assets/img/disco-hero.jpg" alt="" width="1024" height="640" loading="lazy" decoding="async"></div>
+            <div class="mk mk--lou"><b>LouArte · New Haven</b><p>LouArte</p><img src="assets/img/lou-hero.jpg" alt="" width="1024" height="640" loading="lazy" decoding="async"></div>
+          </div>
+        </li>
+        <li class="ha-fila">
+          <div class="ha-txt"><h3>Desarrollo</h3><div><p>Código propio, limpio y rápido. Se nota en el móvil y lo nota Google.</p><p class="ha-det">Velocidad, SEO, accesibilidad y mantenimiento</p></div></div>
+          <div class="ha-ver ha-ver--codigo" aria-hidden="true"><pre><span><b>const</b> web = disenar(tuNegocio)</span><span>&nbsp;</span><span>web.medir({</span><span>  rendimiento: <i>99</i>,</span><span>  accesibilidad: <i>100</i>,</span><span>  buenasPracticas: <i>100</i>,</span><span>  seo: <i>100</i></span><span>})</span><span>&nbsp;</span><span><b>await</b> web.publicar()</span></pre><p>Las cifras son las de discoproduccion.com</p></div>
+        </li>
+        <li class="ha-fila">
+          <div class="ha-txt"><h3>Animación 3D</h3><div><p>Objetos que giran, reaccionan al ratón y cuentan algo mientras bajas.</p><p class="ha-det">Three.js, WebGL, Blender y animación con scroll</p></div></div>
+          <div class="ha-ver ha-ver--tres" data-destello aria-hidden="true"><span class="ds-suelo"></span><img src="assets/img/destello-disco.webp" alt="" width="904" height="1396" loading="lazy" decoding="async"><canvas></canvas><p class="ha-pie">El destello de discoproduccion.com, en vivo. Tócalo.</p></div>
+        </li>
+        <li class="ha-fila">
+          <div class="ha-txt"><h3>UX/UI</h3><div><p>Primero, que se entienda sin pensar. Después, que dé gusto usarlo.</p><p class="ha-det">Estructura, prototipos e interfaces de web y app</p></div></div>
+          <div class="ha-ver ha-ver--ux" aria-hidden="true"><div class="pq-phone"><div class="pq-phone__isla"></div><div class="ha-capas"><div class="pq-app pq-app--alambre" aria-hidden="true">
+                    <div class="pq-app__sb"><span>9:41</span><span class="pq-app__ic"><svg viewBox="0 0 17 11"><rect x="0" y="7" width="3" height="4" rx=".8"/><rect x="4.6" y="4.7" width="3" height="6.3" rx=".8"/><rect x="9.2" y="2.4" width="3" height="8.6" rx=".8"/><rect x="13.8" y="0" width="3" height="11" rx=".8"/></svg><svg viewBox="0 0 26 12"><rect x=".6" y=".6" width="21.8" height="10.8" rx="3.2" fill="none" stroke="currentColor" stroke-width="1.1" opacity=".4"/><rect x="2.3" y="2.3" width="16.4" height="7.4" rx="1.8"/><path d="M24 4.2v3.6c.9-.3 1.5-1 1.5-1.8s-.6-1.5-1.5-1.8z" opacity=".4"/></svg></span></div>
+                    <div class="pq-app__hd"><i></i><div><b>Hoy</b><span>Lunes 23 · Sala principal</span></div></div>
+                    <div class="pq-app__chips"><span><em class="libre"></em>5 libres</span><span><em class="ocupada"></em>3 ocupadas</span><span>21:00</span></div>
+                    <div class="pq-app__sala"><small>Sala en directo</small>
+                      <span class="m">1</span><span class="m o r">2</span><span class="m">3</span><span class="m r">4</span>
+                      <span class="m o">5</span><span class="m r">6</span><span class="m o">7</span><span class="m">8</span>
+                    </div>
+                    <div class="pq-app__lista"><small>Próximas</small>
+                      <div class="pq-app__fila"><b>21:00</b><span>Mesa 4 · 2 personas</span><em>WhatsApp</em></div>
+                      <div class="pq-app__fila"><b>21:30</b><span>Mesa 6 · 4 personas</span><em>Web</em></div>
+                      <div class="pq-app__fila"><b>22:00</b><span>Mesa 1 · 3 personas</span><em>WhatsApp</em></div>
+                    </div>
+                    <div class="pq-app__tab"><span class="on">Inicio</span><span>Reservas</span><span>Ajustes</span></div>
+                  </div><div class="pq-app" aria-hidden="true">
+                    <div class="pq-app__sb"><span>9:41</span><span class="pq-app__ic"><svg viewBox="0 0 17 11"><rect x="0" y="7" width="3" height="4" rx=".8"/><rect x="4.6" y="4.7" width="3" height="6.3" rx=".8"/><rect x="9.2" y="2.4" width="3" height="8.6" rx=".8"/><rect x="13.8" y="0" width="3" height="11" rx=".8"/></svg><svg viewBox="0 0 26 12"><rect x=".6" y=".6" width="21.8" height="10.8" rx="3.2" fill="none" stroke="currentColor" stroke-width="1.1" opacity=".4"/><rect x="2.3" y="2.3" width="16.4" height="7.4" rx="1.8"/><path d="M24 4.2v3.6c.9-.3 1.5-1 1.5-1.8s-.6-1.5-1.5-1.8z" opacity=".4"/></svg></span></div>
+                    <div class="pq-app__hd"><i></i><div><b>Hoy</b><span>Lunes 23 · Sala principal</span></div></div>
+                    <div class="pq-app__chips"><span><em class="libre"></em>5 libres</span><span><em class="ocupada"></em>3 ocupadas</span><span>21:00</span></div>
+                    <div class="pq-app__sala"><small>Sala en directo</small>
+                      <span class="m">1</span><span class="m o r">2</span><span class="m">3</span><span class="m r">4</span>
+                      <span class="m o">5</span><span class="m r">6</span><span class="m o">7</span><span class="m">8</span>
+                    </div>
+                    <div class="pq-app__lista"><small>Próximas</small>
+                      <div class="pq-app__fila"><b>21:00</b><span>Mesa 4 · 2 personas</span><em>WhatsApp</em></div>
+                      <div class="pq-app__fila"><b>21:30</b><span>Mesa 6 · 4 personas</span><em>Web</em></div>
+                      <div class="pq-app__fila"><b>22:00</b><span>Mesa 1 · 3 personas</span><em>WhatsApp</em></div>
+                    </div>
+                    <div class="pq-app__tab"><span class="on">Inicio</span><span>Reservas</span><span>Ajustes</span></div>
+                  </div></div></div></div>
+        </li>
+        <li class="ha-fila">
+          <div class="ha-txt"><h3>Software</h3><div><p>Si tu equipo repite una tarea cada día, la programamos.</p><p class="ha-det">Apps, reservas, automatización y agentes de IA</p></div></div>
+          <div class="ha-ver ha-ver--soft" aria-hidden="true"><p class="ha-msg">Hola, ¿tenéis mesa para 4 hoy a las 21:30?</p><p class="ha-msg ha-msg--yo">Sí. Mesa 6, a las 21:30. ¿A nombre de quién?</p><p class="ha-msg">Marta</p><p class="ha-ok"><b>21:30</b><span>Marta, 4 personas</span><em>Mesa 6</em></p><p class="ha-pie">Conversación de ejemplo</p></div>
+        </li>
+      </ul>
+    </section>
+
+    <!-- ===== Cuatro semanas (desde antes-foco) =====
+         28 días, 28 piezas: un calendario que se vuelve voz, boceto, web y, al final, una dirección en internet.
+         Un solo lienzo fijo; el scroll pasa las semanas. Los textos se editan aquí; las piezas, en js/proceso.js. -->
+    <section class="pr" id="proceso" aria-labelledby="h-proceso" data-nav="light">
+      <div class="pr-cab">
+        <h2 class="cu-h" id="h-proceso" data-escribe>Cuatro semanas desde la primera llamada</h2>
+        <p>28 días, 28 piezas. Baja y mira cómo se ordenan.</p>
+      </div>
+      <div class="pr-pista"><div class="pr-pin">
+        <div class="pr-lienzo" aria-hidden="true"><canvas></canvas><span class="pr-url">tunegocio.com</span></div>
+        <div class="pr-lado">
+          <p class="pr-dia" aria-hidden="true">Día <b>1</b></p>
+          <ol class="pr-pasos" role="list">
+            <li class="is-activo"><h3>Escuchamos</h3><p>Nos cuentas tu negocio en una llamada: qué vendes, a quién y qué tiene que conseguir la web.</p><p class="pr-da">Te llevas una propuesta clara, por escrito.</p></li>
+            <li><h3>Diseñamos</h3><p>Ves tu web dibujada, en móvil y en escritorio, antes de programar nada.</p><p class="pr-da">Te llevas el diseño, para aprobarlo.</p></li>
+            <li><h3>Construimos</h3><p>La programamos a medida, pieza a pieza. Los cambios antes de lanzar no tienen límite.</p><p class="pr-da">Te llevas la web funcionando, para probarla.</p></li>
+            <li><h3>Lanzamos</h3><p>Revisamos velocidad, móvil y Google, y la publicamos con tu dominio. Después, la cuidamos nosotros.</p><p class="pr-da">Te llevas tu web en internet.</p></li>
+          </ol>
+          <div class="pr-semanas" role="group" aria-label="Ir a una semana"><button type="button"><i></i>Semana 1</button><button type="button"><i></i>Semana 2</button><button type="button"><i></i>Semana 3</button><button type="button"><i></i>Semana 4</button></div>
+        </div>
+      </div></div>
+      <p class="pr-nota">Las tiendas online, el software y los proyectos Impacto llevan su propio calendario. Te lo damos en la primera semana.</p>
+    </section>
+
+    <!-- ===== Planes (desde backup-pre-puente, en negro sobre la red, detrás de #proceso; abajo, una línea fina y el contacto) =====
+         Editorial, sin cards: tres columnas separadas por líneas de 1 px. Inmersión, la recomendada (la única línea naranja).
+         Las listas son las de js/data/planes.js (las mismas de planes.html), resumidas. Las dos preguntas salen de
+         js/data/faq-planes.js. "Empezar con este plan" lleva a #contacto, marca el plan y, si el mensaje está vacío,
+         escribe "Me interesa el plan …." (js/planes-home.js). Estilos: css/planes-home.css -->
+    <section class="pg" id="planes" aria-labelledby="h-planes">
+      <div class="pg-cont">
+        <div class="pg-cab">
+          <h2 class="pg-titulo" id="h-planes">Elige cómo empezar.</h2>
+          <p class="pg-sub">Tres formas de trabajar con nosotros. Precios claros, sin letra pequeña.</p>
+        </div>
+
+        <ol class="pg-lista" role="list">
+          <li class="pg-plan">
+            <h3 class="pg-nombre">Fundamento</h3>
+            <p class="pg-para">Una landing para conseguir clientes.</p>
+            <p class="pg-precio"><span class="pg-desde">desde</span>150&nbsp;€</p>
+            <ul class="pg-incluye" role="list">
+              <li>Landing page de una página</li>
+              <li>Con tu marca y tus colores</li>
+              <li>Formulario y botón de WhatsApp</li>
+              <li>Adaptada a móvil</li>
+              <li>SEO básico</li>
+              <li>Dominio y SSL</li>
+            </ul>
+            <a class="pg-cta" href="#contacto" data-plan="fundamento" data-plan-nombre="Fundamento">Empezar con este plan<span class="sr-only">: Fundamento</span><span class="pg-cta__f" aria-hidden="true"><svg viewBox="0 0 100 100" focusable="false"><path d="M4 50H92M58 14L94 50L58 86"/></svg></span></a>
+          </li>
+          <li class="pg-plan pg-plan--rec">
+            <h3 class="pg-nombre">Inmersión <span class="pg-rec">Recomendado</span></h3>
+            <p class="pg-para">Para destacar con diseño propio y 3D.</p>
+            <p class="pg-precio">499&nbsp;€</p>
+            <ul class="pg-incluye" role="list">
+              <li>Todas las páginas que necesites</li>
+              <li>Diseño web a medida</li>
+              <li>Animaciones y experiencia inmersiva</li>
+              <li>Pensada para convertir</li>
+              <li>SEO completo</li>
+            </ul>
+            <a class="pg-cta" href="#contacto" data-plan="inmersion" data-plan-nombre="Inmersión">Empezar con este plan<span class="sr-only">: Inmersión</span><span class="pg-cta__f" aria-hidden="true"><svg viewBox="0 0 100 100" focusable="false"><path d="M4 50H92M58 14L94 50L58 86"/></svg></span></a>
+          </li>
+          <li class="pg-plan">
+            <h3 class="pg-nombre">Impacto</h3>
+            <p class="pg-para">Lo que nunca se ha hecho.</p>
+            <p class="pg-precio">A medida</p>
+            <ul class="pg-incluye" role="list">
+              <li>Todo lo de Inmersión</li>
+              <li>Concepto creado desde cero</li>
+              <li>Nuestro trabajo más creativo</li>
+              <li>UX y animaciones avanzadas</li>
+              <li>SEO, AEO y GEO</li>
+              <li>Tienda online si la necesitas</li>
+            </ul>
+            <a class="pg-cta" href="#contacto" data-plan="impacto" data-plan-nombre="Impacto">Empezar con este plan<span class="sr-only">: Impacto</span><span class="pg-cta__f" aria-hidden="true"><svg viewBox="0 0 100 100" focusable="false"><path d="M4 50H92M58 14L94 50L58 86"/></svg></span></a>
+          </li>
+        </ol>
+
+        <div class="pg-pie">
+          <a class="pg-ayuda" href="#contacto" data-plan="aun-no"><span>¿No sabes cuál? Te lo decimos en una llamada de 15&nbsp;minutos</span><span class="pg-cta__f" aria-hidden="true"><svg viewBox="0 0 100 100" focusable="false"><path d="M4 50H92M58 14L94 50L58 86"/></svg></span></a>
+          <a class="pg-todo" href="planes.html">Ver todos los detalles<span aria-hidden="true"> →</span></a>
+        </div>
+      </div>
+      <!-- la línea que la separa del contacto: el mismo capítulo negro (10vh arriba y abajo) -->
+      <div class="pg-sep" aria-hidden="true"></div>
+    </section>
+
+    <!-- ===== Preguntas (desde backup-pre-trabajo): lo que más se pregunta antes de escribir. Se editan aquí. ===== -->
+    <section class="fq" id="preguntas" aria-labelledby="h-preguntas">
+      <h2 class="cu-h" id="h-preguntas" data-escribe>Antes de escribirnos</h2>
+      <div class="fq-lista">
+        <details open><summary>¿Cuánto tarda mi web?</summary><p>Cuatro semanas desde la primera llamada hasta el lanzamiento. Si es una tienda online, un software o un proyecto Impacto, te damos su calendario en la primera semana.</p></details>
+        <details><summary>¿Qué necesito para empezar?</summary><p>Una conversación sobre tu negocio. Si ya tienes logo, fotos o textos, nos sirven. Si no, lo vemos en esa llamada.</p></details>
+        <details><summary>¿Cuántos cambios puedo pedir?</summary><p>Antes de lanzar, los que hagan falta. Seguimos hasta que estés contento con el resultado.</p></details>
+        <details><summary>¿Qué pasa después del lanzamiento?</summary><p>Nos escribes y lo cambiamos nosotros, sin que toques código. El mantenimiento va con todos los planes, desde 20&nbsp;€ al mes, y cubre el dominio y el alojamiento.</p></details>
+        <details><summary>¿Trabajáis para otras agencias?</summary><p>Sí, es gran parte de lo que hacemos. La agencia lo presenta como suyo y nosotros trabajamos detrás, con su marca.</p></details>
+        <details><summary>¿Solo hacéis webs?</summary><p>No. También programamos apps, software a medida, automatizaciones y agentes de IA. EVIMES Reservas es un ejemplo.</p></details>
+      </div>
+    </section>
+
+    <!-- ===== Contacto: formulario (Web3Forms; la clave va en js/config.js → WEB3FORMS_KEY). JS: js/contacto/form.js · CSS: css/contacto.css ===== -->
+    <section class="contacto" id="contacto" aria-labelledby="h-contacto" data-nav="light">
+      <div class="contacto__cab">
+        <h2 class="cu-h contacto__titulo" id="h-contacto" data-escribe data-c="inicio.contacto.titulo">¿Hacemos que se te vea?</h2>
+        <p class="contacto__intro">Cuéntanos qué necesitas. Te respondemos con una propuesta clara.</p>
+        <!-- Ancla de las ondas: debajo del texto, en la columna izquierda (nunca encima del formulario). -->
+        <div class="ondas-ancla ondas-ancla--contacto" data-ondas="helice" aria-hidden="true"></div>
+        <p class="contacto__directo" data-directo hidden>
+          <a data-whatsapp href="#" target="_blank" rel="noopener" hidden>WhatsApp</a>
+          <a data-email href="#" hidden></a>
+          <a data-telefono href="#" hidden></a>
+        </p>
+      </div>
+
+      <div class="contacto__form" data-form-caja>
+        <form class="form" data-form novalidate aria-describedby="form-nota">
+          <!-- trampa para bots (Web3Forms): oculta para personas y lectores de pantalla -->
+          <input class="form__hp" type="checkbox" name="botcheck" tabindex="-1" autocomplete="off" aria-hidden="true">
+          <!-- plan (?plan=… o los botones de los planes) y perfil (los CTA de Con quién): ocultos -->
+          <input type="hidden" name="plan" value="">
+          <input type="hidden" name="perfil" value="">
+
+          <div class="campo">
+            <label class="campo__label" for="f-nombre">Nombre <span aria-hidden="true">*</span></label>
+            <input class="campo__input" id="f-nombre" name="nombre" type="text" autocomplete="name" required aria-describedby="f-nombre-err">
+            <p class="campo__error" id="f-nombre-err"></p>
+          </div>
+          <div class="campo">
+            <label class="campo__label" for="f-empresa">Nombre de la empresa <span aria-hidden="true">*</span></label>
+            <input class="campo__input" id="f-empresa" name="empresa" type="text" autocomplete="organization" required aria-describedby="f-empresa-err">
+            <p class="campo__error" id="f-empresa-err"></p>
+          </div>
+          <div class="campo">
+            <label class="campo__label" for="f-email">Email <span aria-hidden="true">*</span></label>
+            <input class="campo__input" id="f-email" name="email" type="email" autocomplete="email" inputmode="email" required aria-describedby="f-email-err">
+            <p class="campo__error" id="f-email-err"></p>
+          </div>
+          <div class="campo">
+            <label class="campo__label" for="f-telefono">Teléfono <span class="campo__opc">(opcional)</span></label>
+            <input class="campo__input" id="f-telefono" name="telefono" type="tel" autocomplete="tel" inputmode="tel" aria-describedby="f-telefono-err">
+            <p class="campo__error" id="f-telefono-err"></p>
+          </div>
+          <div class="campo campo--area">
+            <label class="campo__label" for="f-mensaje">Cuéntanos de qué va tu empresa <span class="campo__opc">(opcional)</span></label>
+            <textarea class="campo__input" id="f-mensaje" name="mensaje" rows="3" aria-describedby="f-mensaje-err"></textarea>
+            <p class="campo__error" id="f-mensaje-err"></p>
+          </div>
+
+          <div class="casilla">
+            <input id="f-privacidad" name="privacidad" type="checkbox" required aria-describedby="f-privacidad-err">
+            <label for="f-privacidad">He leído y acepto la <a href="privacidad.html">política de privacidad</a>. <span aria-hidden="true">*</span></label>
+            <p class="campo__error" id="f-privacidad-err"></p>
+          </div>
+
+          <div class="form__pie">
+            <button class="pastilla pastilla--grande form__enviar" type="submit" data-scramble><span class="sl">Enviar</span></button>
+            <p class="form__nota" id="form-nota">Los campos con * son obligatorios.</p>
+          </div>
+          <div class="form__estado" data-form-estado role="status" aria-live="polite"></div>
+        </form>
+      </div>
+    </section>
+
+    <!-- ===== Herramientas (desde backup-pre-planes-gris, detrás del contacto, pegado a los planes) ===== -->
     <section class="herramientas" id="herramientas" aria-labelledby="h-herramientas">
       <h2 class="etiqueta" id="h-herramientas" data-c="inicio.herramientas">Herramientas con las que trabajamos</h2>
       <!-- Cromo de la cinta: degradado en el espacio del icono (viewBox 24). -->
       <svg class="cinta__defs" width="0" height="0" aria-hidden="true" focusable="false">
         <defs>
           <linearGradient id="chrome" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="10" y2="24">
-            <stop offset="0" stop-color="#fff"/><stop offset=".28" stop-color="#c3ccd9"/><stop offset=".47" stop-color="#5d687c"/>
-            <stop offset=".53" stop-color="#9fb0c6"/><stop offset=".7" stop-color="#eef3f8"/><stop offset=".86" stop-color="#8fe9f5"/>
-            <stop offset="1" stop-color="#6f7b8f"/>
+            <stop offset="0" stop-color="#fff"/><stop offset=".28" stop-color="#cfcecb"/><stop offset=".47" stop-color="#696866"/>
+            <stop offset=".53" stop-color="#aaa9a5"/><stop offset=".7" stop-color="#f3f2ef"/><stop offset=".86" stop-color="#ffb98a"/>
+            <stop offset="1" stop-color="#7b7a77"/>
           </linearGradient>
         </defs>
       </svg>
@@ -174,214 +513,14 @@
         </div>
       </div>
     </section>
-
-    <!-- ===== Frase (se enciende palabra a palabra con el scroll) ===== -->
-    <section class="frase" aria-labelledby="h-frase">
-      <div class="frase__fija">
-        <h2 class="display frase__texto" id="h-frase" data-frase><span data-c="inicio.frase.a">Si no eres visible,</span> <span class="frase__acento" data-c="inicio.frase.b">no existes.</span></h2>
-      </div>
-    </section>
-
-    <!-- ===== Panel gris: qué hacemos (bento) → trabajo selecto → la oficina (#oficina-slot) → con quién trabajamos ===== -->
-    <section class="panel" id="oficina" aria-label="Qué hacemos, trabajo selecto y con quién trabajamos">
-
-      <!-- 1. Qué hacemos: bento de 4 cards 3D (prototipo aprobado: evimes-cards/bento.html).
-           Textos: js/data/servicios.js (BORRADOR). Escenas: js/bento/. Estilos: css/bento.css. -->
-      <div class="que-hacemos" id="que-hacemos" role="group" aria-labelledby="qh">
-        <p class="label">Qué hacemos</p>
-        <h2 class="display" id="qh">Cuatro oficios. Un mismo nivel.</h2>
-
-        <div class="bento" data-bento>
-          <article class="card c-web" data-kind="web" data-servicio="web">
-            <canvas aria-hidden="true"></canvas>
-            <div class="num"><b>01</b> / 04</div><div class="hint" aria-hidden="true">PASA EL RATÓN</div>
-            <div class="meta"><div><h3 class="display">Desarrollo web</h3><p>Webs a medida, rápidas y hechas a mano. Sin plantillas.</p></div><a class="more" href="servicios.html#web" data-scramble aria-label="Ver más sobre Desarrollo web"><span class="sl">Ver más</span> →</a></div>
-          </article>
-          <article class="card c-3d" data-kind="star" data-servicio="3d">
-            <canvas aria-hidden="true"></canvas>
-            <div class="num"><b>02</b> / 04</div><div class="hint" aria-hidden="true">ARRÁSTRALO</div>
-            <div class="meta"><div><h3 class="display">Animaciones 3D</h3><p>Experiencias 3D y WebGL que la gente recuerda.</p></div><a class="more" href="servicios.html#3d" data-scramble aria-label="Ver más sobre Animaciones 3D"><span class="sl">Ver más</span> →</a></div>
-          </article>
-          <article class="card c-seo" data-kind="pin" data-servicio="seo">
-            <canvas aria-hidden="true"></canvas>
-            <div class="num"><b>03</b> / 04</div>
-            <div class="meta"><div><h3 class="display">Posicionamiento</h3><p>Que te encuentren en Google, en Maps y en las respuestas de la IA.</p></div><a class="more" href="servicios.html#seo" data-scramble aria-label="Ver más sobre Posicionamiento"><span class="sl">Ver más</span> →</a></div>
-          </article>
-          <article class="card c-ia" data-kind="ia" data-servicio="ia">
-            <canvas aria-hidden="true"></canvas>
-            <div class="num"><b>04</b> / 04</div><div class="hint" aria-hidden="true">ACÉRCATE</div>
-            <div class="meta"><div><h3 class="display">Software IA</h3><p>Agentes, bots y herramientas con IA que trabajan por ti.</p></div><a class="more" href="servicios.html#ia" data-scramble aria-label="Ver más sobre Software IA"><span class="sl">Ver más</span> →</a></div>
-          </article>
-        </div>
-      </div>
-
-      <!-- 2. Trabajo selecto + la oficina (#oficina-slot, track de 470vh): la ventana se abre desde una card,
-           EVIMES se enciende, la cámara va al monitor, la web de Disco sube como una card (con su PageSpeed)
-           y se vuelve a cerrar en card. Prototipo aprobado: Downloads/evimes-oficina/index.html.
-           Textos: js/data/oficina.js (BORRADOR) · proyecto y rutas: js/oficina/config.js
-           Escena: js/oficina/ · estilos: css/oficina.css -->
-      <div class="intro" id="trabajo" role="group" aria-labelledby="ts">
-        <p class="label" data-of="intro.label">Trabajo selecto</p>
-        <h2 class="display" id="ts" data-of="intro.titulo">Webs que dan que hablar.</h2>
-        <p data-of="intro.texto">Pasa. Siéntate en nuestra mesa y mira lo que sale de la pantalla.</p>
-        <p class="intro__mas"><a class="enlace" href="proyectos.html" data-scramble><span class="sl">Ver todos los proyectos</span> →</a></p>
-      </div>
-
-      <div class="track" id="oficina-slot" data-oficina>
-        <div class="stage">
-          <div class="window" id="win">
-            <picture class="espera" aria-hidden="true">
-              <source media="(max-aspect-ratio: 9/10)" srcset="assets/oficina/oficina-espera-movil.webp">
-              <img src="assets/oficina/oficina-espera.webp" alt="" width="480" height="270" decoding="async">
-            </picture>
-            <canvas aria-hidden="true"></canvas>
-            <div class="scrim"></div>
-            <div class="cap" data-cap="1"><p class="k" data-of="cap1.k">El estudio</p><h3 class="display" data-of="cap1.titulo">Aquí se hacen.</h3><p data-of="cap1.texto">Una oficina pequeña en Madrid, gente que diseña y programa cada web a mano.</p></div>
-            <div class="cap" data-cap="2"><p class="k" data-of="cap2.k">Trabajo selecto · 01</p><h3 class="display" data-of="cap2.titulo">Disco <span class="accent">Producción</span></h3><p data-of="cap2.texto">Productora audiovisual en Madrid. Su web ya está dando que hablar.</p>
-              <a class="btn" href="https://discoproduccion.com" target="_blank" rel="noopener" data-scramble aria-label="Ver la web de Disco Producción (abre en una pestaña nueva)"><span class="sl" data-of="cap2.boton">Ver la web</span> <i aria-hidden="true">→</i></a></div>
-            <div class="hud" aria-hidden="true" data-of="hud">Desliza</div>
-            <!-- PageSpeed de la web de Disco (js/data/pagespeed.js): 4 indicadores + píldora, colocados junto a la card -->
-            <div class="psi" data-psi role="img" aria-label="PageSpeed Insights de discoproduccion.com"></div>
-          </div>
-        </div>
-      </div>
-
-      <!-- 3. Con quién trabajamos (última sección del gris). Prototipo aprobado: evimes-cards/con-quien.html.
-           Textos: js/data/clientes.js (BORRADOR; js/gris/clientes.js repinta los paneles desde ahí).
-           Estilos: css/con-quien.css. Sin JS se ven los dos casos, uno debajo del otro. -->
-      <section class="cq" id="con-quien" aria-labelledby="cq-label" data-cq>
-        <div class="top">
-          <p class="label" id="cq-label">Con quién trabajamos</p>
-          <div class="switch" role="radiogroup" aria-label="Elige tu caso" data-v="0" data-cq-switch></div>
-        </div>
-        <div class="cq-stage" data-cq-stage>
-            <div class="cq-p" data-p="0">
-              <h2 class="display">
-                <span class="l"><span>Tenéis la idea.</span></span>
-                <span class="l"><span>Nosotros la creamos.</span></span>
-                <span class="l"><span class="soft">Solo nos falta tu <span class="mark">sí</span>.</span></span>
-              </h2>
-              <div class="side">
-                <p>Somos el estudio técnico de agencias creativas e innovadoras. Webs 3D, WebGL e interacción a medida, con vuestra marca y a vuestro ritmo.</p>
-                <a class="cta" href="#contacto" data-scramble><span class="sl">Hablemos de un proyecto</span> <i aria-hidden="true">→</i></a>
-              </div>
-              <div class="points">
-                <div class="pt"><b>01</b><h3>Marca blanca</h3><p>Lo presentáis como vuestro. Nosotros, detrás.</p></div>
-                <div class="pt"><b>02</b><h3>3D y WebGL a medida</h3><p>Lo que otros no se atreven a programar.</p></div>
-                <div class="pt"><b>03</b><h3>Plazos claros</h3><p>Sabéis qué llega y cuándo, desde el primer día.</p></div>
-              </div>
-            </div>
-            <div class="cq-p" data-p="1">
-              <h2 class="display">
-                <span class="l"><span>Más visitas.</span></span>
-                <span class="l"><span>Más reservas.</span></span>
-                <span class="l"><span>Más <span class="mark">ventas</span>.</span></span>
-              </h2>
-              <div class="side">
-                <p>Restaurantes, barberías y comercios de Madrid con una web que trabaja por ellos, también cuando está cerrado.</p>
-                <a class="cta" href="#contacto" data-scramble><span class="sl">Pide tu propuesta</span> <i aria-hidden="true">→</i></a>
-              </div>
-              <div class="points">
-                <div class="pt"><b>01</b><h3>Web rápida</h3><p>Carga al instante, también en el móvil.</p></div>
-                <div class="pt"><b>02</b><h3>Google y Maps</h3><p>Que te encuentren cuando te buscan cerca.</p></div>
-                <div class="pt"><b>03</b><h3>Reservas y WhatsApp</h3><p>Del "me interesa" al cliente, en un clic.</p></div>
-              </div>
-            </div>
-        </div>
-      </section>
-    </section>
-
-    <!-- ===== Planes ===== -->
-    <section class="planes" id="planes" aria-labelledby="h-planes">
-      <div class="planes__cab">
-        <h2 class="display planes__titulo" id="h-planes" data-c="inicio.planes.titulo">Un plan para cada negocio.</h2>
-        <p class="planes__intro" data-c="inicio.planes.intro">Sin letra pequeña.</p>
-      </div>
-      <ol class="planes__lista" data-planes></ol>
-      <p class="planes__mas"><a class="enlace" href="planes.html" data-scramble><span class="sl" data-c="inicio.planes.verTodo">Ver qué incluye cada plan</span> →</a></p>
-    </section>
-
-    <!-- ===== Contacto: formulario (Web3Forms; la clave va en js/config.js → WEB3FORMS_KEY). JS: js/contacto/form.js · CSS: css/contacto.css ===== -->
-    <section class="contacto" id="contacto" aria-labelledby="h-contacto">
-      <div class="contacto__cab">
-        <h2 class="display contacto__titulo" id="h-contacto" data-c="inicio.contacto.titulo">¿Hacemos que se te vea?</h2>
-        <p class="contacto__intro">Cuéntanos qué necesitas. Te respondemos con una propuesta clara.</p>
-        <p class="contacto__mas"><a class="enlace" href="contacto.html#despues" data-scramble><span class="sl">Qué pasa después de escribirnos</span> →</a></p>
-        <p class="contacto__directo" data-directo hidden>
-          <a data-whatsapp href="#" target="_blank" rel="noopener" hidden>WhatsApp</a>
-          <a data-email href="#" hidden></a>
-          <a data-telefono href="#" hidden></a>
-        </p>
-      </div>
-
-      <div class="contacto__form" data-form-caja>
-        <form class="form" data-form novalidate aria-describedby="form-nota">
-          <!-- trampa para bots (Web3Forms): oculta para personas y lectores de pantalla -->
-          <input class="form__hp" type="checkbox" name="botcheck" tabindex="-1" autocomplete="off" aria-hidden="true">
-
-          <div class="campo">
-            <input class="campo__input" id="f-nombre" name="nombre" type="text" autocomplete="name" required placeholder=" " aria-describedby="f-nombre-err">
-            <label class="campo__label" for="f-nombre">Nombre <span aria-hidden="true">*</span></label>
-            <span class="campo__linea" aria-hidden="true"></span>
-            <p class="campo__error" id="f-nombre-err"></p>
-          </div>
-          <div class="campo">
-            <input class="campo__input" id="f-email" name="email" type="email" autocomplete="email" inputmode="email" required placeholder=" " aria-describedby="f-email-err">
-            <label class="campo__label" for="f-email">Email <span aria-hidden="true">*</span></label>
-            <span class="campo__linea" aria-hidden="true"></span>
-            <p class="campo__error" id="f-email-err"></p>
-          </div>
-          <div class="campo">
-            <input class="campo__input" id="f-telefono" name="telefono" type="tel" autocomplete="tel" inputmode="tel" placeholder=" " aria-describedby="f-telefono-err">
-            <label class="campo__label" for="f-telefono">Teléfono <span class="campo__opc">(opcional)</span></label>
-            <span class="campo__linea" aria-hidden="true"></span>
-            <p class="campo__error" id="f-telefono-err"></p>
-          </div>
-
-          <fieldset class="grupo">
-            <legend class="grupo__legend">Soy…</legend>
-            <div class="grupo__chips">
-              <label class="chip"><input type="radio" name="perfil" value="Agencia creativa"><span>Agencia creativa</span></label>
-              <label class="chip"><input type="radio" name="perfil" value="Negocio local"><span>Negocio local</span></label>
-              <label class="chip"><input type="radio" name="perfil" value="Otro"><span>Otro</span></label>
-            </div>
-          </fieldset>
-          <fieldset class="grupo">
-            <legend class="grupo__legend">Plan que te interesa</legend>
-            <div class="grupo__chips">
-              <label class="chip"><input type="radio" name="plan" value="fundamento"><span>Fundamento</span></label>
-              <label class="chip"><input type="radio" name="plan" value="inmersion"><span>Inmersión</span></label>
-              <label class="chip"><input type="radio" name="plan" value="impacto"><span>Impacto</span></label>
-              <label class="chip"><input type="radio" name="plan" value="aun-no"><span>Aún no lo sé</span></label>
-            </div>
-          </fieldset>
-
-          <div class="campo campo--area">
-            <textarea class="campo__input" id="f-mensaje" name="mensaje" rows="4" required placeholder=" " aria-describedby="f-mensaje-err"></textarea>
-            <label class="campo__label" for="f-mensaje">Mensaje <span aria-hidden="true">*</span></label>
-            <span class="campo__linea" aria-hidden="true"></span>
-            <p class="campo__error" id="f-mensaje-err"></p>
-          </div>
-
-          <div class="casilla">
-            <input id="f-privacidad" name="privacidad" type="checkbox" required aria-describedby="f-privacidad-err">
-            <label for="f-privacidad">He leído y acepto la <a href="privacidad.html">política de privacidad</a>. <span aria-hidden="true">*</span></label>
-            <p class="campo__error" id="f-privacidad-err"></p>
-          </div>
-
-          <div class="form__pie">
-            <button class="pastilla pastilla--grande form__enviar" type="submit" data-scramble><span class="sl">Enviar</span></button>
-            <p class="form__nota" id="form-nota">Los campos con * son obligatorios.</p>
-          </div>
-          <div class="form__estado" data-form-estado role="status" aria-live="polite"></div>
-        </form>
-      </div>
-    </section>
   </main>
 
   <!-- ===== Pie ===== -->
   <footer class="pie">
-    <p data-c="inicio.pie.firma">© 2026 Evimes · Madrid</p>
+    <div class="pie__firma">
+      <p data-c="inicio.pie.firma">© 2026 Evimes · Madrid</p>
+      <a class="pie__lab" href="laboratorio.html">Laboratorio</a>
+    </div>
     <nav aria-label="Textos legales">
       <ul class="pie__legales">
         <li><a href="aviso-legal.html">Aviso legal</a></li>
@@ -392,28 +531,30 @@
     </nav>
   </footer>
 
-  <!-- Librerías (diferidas). Three.js 0.160.0 lo importa js/fondo/onda.js tras la carga. -->
+  <!-- Librerías (diferidas). Three.js 0.160.0 lo importa js/ondas.js (vía js/home.js) en un momento libre tras la carga. -->
   <script defer src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
   <script defer src="https://unpkg.com/lenis@1.1.20/dist/lenis.min.js"></script>
 
-  <script defer src="js/config.js"></script>
-  <script defer src="js/content.js"></script>
-  <script defer src="js/data/planes.js"></script>
-  <script defer src="js/data/servicios.js"></script>
-  <script defer src="js/data/oficina.js"></script>
-  <script defer src="js/data/pagespeed.js"></script>
-  <script defer src="js/data/clientes.js"></script>
-  <script defer src="js/brand.js"></script>
-  <script defer src="js/engine/util.js"></script>
-  <script defer src="js/fondo/rayos.js"></script>
-  <script defer src="js/fondo/onda.js"></script>
-  <script defer src="js/home.js"></script>
-  <script defer src="js/gris/clientes.js"></script>
-  <script defer src="js/contacto/form.js"></script>
-  <!-- Bento: módulo ES; Three.js 0.160.0 (la misma URL que la onda) se importa al acercarse al bento. -->
-  <script type="module" src="js/bento/index.js"></script>
-  <!-- La oficina: módulo ES; Three.js 0.160.0 y el panorama se cargan a una pantalla de distancia. -->
-  <script type="module" src="js/oficina/index.js"></script>
-  <script type="module" src="js/ui/scramble.js"></script>
+  <script defer src="js/config.js?v=0bb8c477"></script>
+  <script defer src="js/content.js?v=8859cc4e"></script>
+  <script defer src="js/data/pagespeed.js?v=1c3d9262"></script>
+  <script defer src="js/brand.js?v=a67dc7b8"></script>
+  <script defer src="js/engine/util.js?v=5947c990"></script>
+  <script defer src="js/escenas.js?v=57989bbe"></script>
+  <script defer src="js/home.js?v=a102e329"></script>
+  <script defer src="js/contacto/form.js?v=3a442ba9"></script>
+  <!-- Qué hacemos: el panel fijo, los textos y el movimiento de las ondas por servicio. -->
+  <script defer src="js/recorrido.js?v=bf8069c0"></script>
+  <script defer src="js/lateral.js?v=db6995b9"></script>
+  <!-- #trabajo, #hacemos, #proceso y #preguntas: la pila de proyectos, los servicios y las cuatro semanas. -->
+  <script defer src="js/cuerpo.js?v=6b7e161b"></script>
+  <script defer src="js/proceso.js?v=8bfb0f08"></script>
+  <!-- #planes en negro: el titular, la entrada de las columnas y el mensaje del formulario. -->
+  <script defer src="js/planes-home.js?v=dea61072"></script>
+  <!-- El caso de Disco en #trabajo: el portátil 3D (Three.js 0.160.0, el mismo import map), al entrar en pantalla. -->
+  <script type="module" src="js/trabajo-selecto.js?v=a9747c02"></script>
+  <script type="module" src="js/destello-disco.js?v=fb7f13e3"></script>
+  <script type="module" src="js/ui/scramble.js?v=7208b895"></script>
+  <script defer src="js/ui/panel.js?v=f54d0923"></script>
 </body>
 </html>

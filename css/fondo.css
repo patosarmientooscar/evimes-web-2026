@@ -1,8 +1,25 @@
 /* ==========================================================================
-   Fondo global de la home: rayos (2D) + onda de cromo (WebGL) + grano.
+   Fondo global, de abajo arriba: negro (#0b0c0f, el de html) → cuadrícula de
+   líneas finas (.bg-grid, CSS puro) → onda de cromo (WebGL, .fondo) → grano.
    Capas fijas detrás de todo. Alto = 100lvh: la barra del navegador móvil
    no obliga a redimensionar los canvas.
+   (Desde backup-pre-grid el negro ya no lleva el patrón de líneas de onda,
+   var(--lineas); las secciones grises conservan el suyo, var(--lineas-tinta).)
    ========================================================================== */
+
+/* Cuadrícula (líneas a .18: a .25 se veían azuladas y fuertes sobre #0b0c0f; nunca más de .25): un único <div class="bg-grid" aria-hidden="true"> al abrir <body>
+   (home, servicios, proyectos, planes y contacto; la oficina no la lleva). Sin
+   color de fondo; la máscara la funde hacia los bordes. */
+.bg-grid {
+  position: fixed; inset: 0; z-index: -2; pointer-events: none;
+  background-image:
+    linear-gradient(to right, rgba(71, 85, 105, .18) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(71, 85, 105, .18) 1px, transparent 1px);
+  background-size: 24px 24px;
+  -webkit-mask-image: radial-gradient(ellipse 90% 70% at 50% 40%, #000 70%, transparent 100%);
+          mask-image: radial-gradient(ellipse 90% 70% at 50% 40%, #000 70%, transparent 100%);
+  -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat;
+}
 .fondo {
   position: fixed;
   inset: 0 0 auto 0;
@@ -10,7 +27,7 @@
   height: 100lvh;
   z-index: 0;
   pointer-events: none;
-  background: var(--navy);
+  /* sin fondo: debajo se ven la cuadrícula y el negro de html */
   contain: strict;
 }
 .fondo > * {
@@ -20,14 +37,12 @@
   height: 100%;
   display: block;
 }
-.fondo__rayos { opacity: 0.9; }
-
 /* Bandas en vivo: aparecen cuando Three.js está listo (opacidad desde JS). */
 .fondo__onda { opacity: 0; }
 
-/* Póster / versión fija: fotograma opaco del propio render (rayos + bandas,
-   sin luces). En cine tapa los canvas hasta el primer gesto y se funde cuando
-   entra la onda en vivo; en la versión fija se queda. Centrado: con la altura
+/* Póster / versión fija: las bandas sin luces, con transparencia (sacadas del
+   propio render): debajo se ven el negro y las líneas. En cine se ve hasta el
+   primer gesto y se funde cuando entra la onda en vivo; en la versión fija se queda. Centrado: con la altura
    como lado limitante, coincide con la cámara (fov vertical fijo). */
 .fondo__fija img {
   width: 100%;
@@ -37,8 +52,7 @@
   object-position: center;
 }
 .onda-viva .fondo__fija { display: none; }
-.fondo-fijo .fondo__onda,
-.fondo-fijo .fondo__rayos { display: none; }
+.fondo-fijo .fondo__onda { display: none; }
 
 /* Grano de película: fijo (sin animación), muy sutil y por debajo del texto.
    Tesela de ruido pintada una vez (assets/onda/grano.png, puntos blancos y

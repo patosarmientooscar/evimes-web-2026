@@ -113,9 +113,6 @@
 }
 
 /* Cabecera en páginas de lectura */
-.doc-back { color: var(--ink-muted); text-decoration: none; }
-.doc-back:hover { color: var(--stone); }
-@media (max-width: 47.99rem) { .doc-back { display: none; } }
 
 /* Pie */
 .doc-footer {
@@ -133,4 +130,5 @@
 }
 .doc-footer a { color: var(--ink-muted); text-decoration: none; display: inline-block; padding-block: var(--space-2); }
 .doc-footer a:hover { color: var(--stone); }
+.doc-footer__lab { margin: 0 0 var(--space-2); font-size: var(--step--1); }
 .doc-footer a[aria-current="page"] { color: var(--stone); text-decoration: underline; text-decoration-color: var(--line-strong); }

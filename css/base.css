@@ -18,7 +18,9 @@ html.lenis, html.lenis body { height: auto; }
 
 body {
   margin: 0;
-  background: var(--navy);
+  /* Sin fondo propio: el negro es el de html (el lienzo). Si body pintara su fondo,
+     taparía la cuadrícula (.bg-grid, z-index -2, css/fondo.css). */
+  background: transparent;
   color: var(--ink);
   font-family: var(--font-text);
   font-size: var(--step-0);
@@ -49,11 +51,11 @@ a { color: inherit; text-underline-offset: 0.22em; text-decoration-thickness: 1p
 ::-webkit-scrollbar-track { background: var(--navy); }
 ::-webkit-scrollbar-thumb { background: var(--graphite); border: 2px solid var(--navy); }
 ::-webkit-scrollbar-thumb:hover { background: #3b3f48; }
-input, textarea { caret-color: var(--cyan); }
+input, textarea { caret-color: #ff7a22; }
 
 :focus { outline: none; }
 :focus-visible {
-  outline: 1px solid var(--cyan);
+  outline: 2px solid #ff7a22;
   outline-offset: 4px;
 }
 
@@ -110,102 +112,188 @@ input, textarea { caret-color: var(--cyan); }
 }
 
 /* ==========================================================================
-   Cabecera fija
+   Cabecera: la misma en todas las páginas (desde backup-pre-red; prototipo
+   Downloads/evimes-hero-red). 64 px, sin barra. EVIMES a la izquierda y, a la
+   derecha, el botón de las dos ondas, que abre el menú grande (más abajo).
+   Sobre el gris (is-clara, la ponen js/home.js y js/fondo/fondo.js) el logo y el
+   botón pasan a tinta.
+   Con scroll (is-scroll, la ponen los mismos JS y js/ui/menu.js) lo que sube
+   se funde en el color del fondo antes de llegar al logo: sin eso, titulares y
+   formulario le pasaban por encima y no se leía. Sobre fondo liso no se ve.
    ========================================================================== */
-.site-header {
+.cabecera {
+  --cab-h: 64px;
+  --cab-g: clamp(16px, 4vw, 56px);
+  --cab-sat: env(safe-area-inset-top, 0px);
+  box-sizing: border-box;                  /* las páginas legales no tienen el reset de la home */
   position: fixed;
   inset: 0 0 auto 0;
   z-index: var(--z-header);
-  height: var(--header-h);
-  padding-inline: var(--gutter);
+  height: calc(var(--cab-h) + var(--cab-sat));
+  padding: var(--cab-sat) var(--cab-g) 0;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: var(--space-4);
-  pointer-events: none;
+  color: var(--stone);
+  font-family: var(--font-text);
+  pointer-events: none;                    /* la franja es transparente: solo se pulsan el logo y la píldora */
 }
-/* velo para legibilidad sobre fotogramas claros */
-.site-header::before {
+.cabecera.is-clara { color: var(--tinta-oscura); }
+.cabecera::before,
+.cabecera::after {
   content: "";
   position: absolute;
-  inset: 0 0 -60% 0;
-  background: linear-gradient(to bottom, rgb(8 11 20 / 0.72), rgb(8 11 20 / 0));
-  pointer-events: none;
+  inset: 0 0 auto 0;
   z-index: -1;
+  height: calc(var(--cab-h) + var(--cab-sat) + 20px);
+  background: linear-gradient(rgb(var(--velo) / .97) 0 calc(100% - 40px), rgb(var(--velo) / .6) calc(100% - 20px), rgb(var(--velo) / 0));
+  opacity: 0;
+  visibility: hidden;                      /* arriba del todo ni se pintan */
+  transition: opacity .25s cubic-bezier(.2,.75,.15,1), visibility 0s linear .25s;
 }
-.site-header > * { pointer-events: auto; }
-
-/* Marca: monograma EH vectorial (js/brand.js lo incrusta desde config).
-   Se reserva su caja para que no haya salto al cargar. */
-.brand {
-  --logo-h: clamp(1.25rem, 1.12rem + 0.35vw, 1.5rem);
+.cabecera.is-scroll::before,
+.cabecera.is-scroll::after { visibility: visible; transition-delay: 0s; }
+.cabecera::before { --velo: 11 12 15; }      /* el negro de la página */
+.cabecera::after { --velo: 230 228 223; }    /* el gris (#e6e4df) */
+.cabecera.is-scroll:not(.is-clara)::before,
+.cabecera.is-scroll.is-clara::after { opacity: 1; }
+.cabecera__marca {
   display: inline-flex;
   align-items: center;
-  height: 2.75rem;                         /* objetivo táctil */
-  width: calc(var(--logo-h) * 2.008);      /* proporción 1566 × 780 */
-  color: var(--stone);
+  min-height: 44px;
+  font-family: "Libre Baskerville", Georgia, serif;
+  font-size: 13px;
+  font-weight: 400;
+  line-height: 1;
+  letter-spacing: .34em;
+  color: inherit;
   text-decoration: none;
-}
-.brand .logo-svg { display: block; height: var(--logo-h); width: auto; }
-
-/* Menú común (Servicios · Proyectos · Planes · Contacto) en las páginas de texto; en móvil, solo los dos botones. */
-.doc-nav { display: inline-flex; align-items: center; min-height: 44px; padding: 0 10px; font-size: var(--step--1, 15px); color: var(--ink-2, rgb(233 227 216 / 0.78)); text-decoration: none; }
-.doc-nav:hover { color: var(--ink, #e9e3d8); }
-@media (max-width: 899px) { .doc-nav { display: none; } }
-.header-actions {
-  display: flex;
-  align-items: center;
-  gap: clamp(0.25rem, 0.1rem + 0.8vw, 1rem);
+  pointer-events: auto;
+  transition: color .3s cubic-bezier(.2,.75,.15,1);
 }
 
-/* Botones base de UI */
-.ui-btn {
-  appearance: none;
-  background: none;
+/* ---------- el menú grande (desde antes-menu) ----------
+   El botón son las dos ondas del logo; al abrir se cruzan en una X. El panel entra desde la derecha detrás de
+   dos hojas, una clara y otra naranja pálido, como un abanico. Detrás, la página se apaga (.menu-velo, js/ui/panel.js). */
+@font-face { font-family: "Schibsted Menu"; font-style: normal; font-weight: 400 900; font-display: swap; src: url("../assets/fonts/schibsted-grotesk-latin.woff2") format("woff2"); }
+.cabecera.is-abierta { z-index: 60; }
+.cabecera__marca { position: relative; z-index: 2; }
+.cabecera__abrir {
+  position: relative;
+  z-index: 3;
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  width: 48px;
+  height: 48px;
+  padding: 0;
   border: 0;
-  color: var(--stone);
-  font: 500 var(--step--1) / 1 var(--font-text);
-  letter-spacing: 0.01em;
+  border-radius: 50%;
+  background: #ecebe7;
+  color: #121317;
   cursor: pointer;
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-2);
-  min-height: 2.75rem;
-  padding: 0 var(--space-3);
-  transition: transform var(--dur-fast) var(--ease-out);
+  pointer-events: auto;
+  transition: background-color .3s cubic-bezier(.2,.75,.15,1), color .3s cubic-bezier(.2,.75,.15,1), transform .6s cubic-bezier(.7, 0, .2, 1);
   -webkit-tap-highlight-color: transparent;
 }
-.ui-btn:active { transform: scale(0.97); }
-.ui-btn svg { flex: none; }
-
-/* CTA único: placa rectangular, relleno de piedra que barre con clip-path */
-.btn-cta {
-  position: relative;
-  isolation: isolate;
-  padding-inline: var(--space-4);
-  margin-left: var(--space-2);
-  border: 1px solid var(--line-strong);
-  text-decoration: none;
-  white-space: nowrap;
-  overflow: hidden;
+.cabecera.is-abierta .cabecera__abrir { transform: translateY(22px); transition-delay: 0s, 0s, .1s; }   /* baja con el panel: no se queda pegado a su borde */
+.cabecera.is-clara .cabecera__abrir, .cabecera.is-abierta .cabecera__abrir { background: #121317; color: #ecebe7; }
+.cabecera__abrir svg { width: 28px; height: 28px; overflow: visible; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; }
+.cabecera__abrir path { transform-box: fill-box; transform-origin: 50% 50%; transition: transform .6s cubic-bezier(.3, 1.3, .4, 1); }
+@media (hover: hover) {
+  .cabecera:not(.is-abierta) .cabecera__abrir:hover { background: #ff7a22; color: #121317; }
+  .cabecera:not(.is-abierta) .cabecera__abrir:hover path:first-child { transform: translateX(3px); }
+  .cabecera:not(.is-abierta) .cabecera__abrir:hover path:last-child { transform: translateX(-3px); }
 }
-.btn-cta__fill {
-  position: absolute;
-  inset: 0;
+.cabecera.is-abierta .cabecera__abrir path:first-child { transform: translateY(3.5px) rotate(50deg); }
+.cabecera.is-abierta .cabecera__abrir path:last-child { transform: translateY(-3.5px) rotate(-38deg); }
+
+.cabecera__nav {
+  --m: 8px;                                /* el aire alrededor del panel */
+  --px: 0;
+  --py: 0;
+  position: fixed;
+  top: calc(var(--cab-sat) + var(--m));
+  right: var(--m);
+  bottom: var(--m);
+  z-index: 1;
   display: flex;
-  align-items: center;
-  justify-content: center;
-  background: var(--stone);
-  color: var(--navy);
-  clip-path: inset(0 100% 0 0);
-  transition: clip-path var(--dur-mid) var(--ease-out);
+  box-sizing: border-box;
+  width: min(66vw, 1240px);
+  padding: 92px clamp(22px, 4vw, 72px) clamp(26px, 4.4vw, 64px);
+  overflow: hidden auto;
+  border-radius: clamp(30px, 2.8vw, 44px);
+  background: #ff7a22;
+  color: #121317;
+  pointer-events: auto;
+  visibility: hidden;
+  /* entra deslizándose desde la derecha, detrás de sus dos hojas (.menu-hoja). Solo transform: va fluido también en
+     portátiles sin tarjeta gráfica (el clip-path y el desenfoque de pantalla completa de antes iban a tirones) */
+  transform: translate3d(calc(100% + 2 * var(--m)), 0, 0);
+  transition: transform .5s cubic-bezier(.6, 0, .3, 1), visibility 0s linear .6s;
 }
-.btn-cta:hover .btn-cta__fill,
-.btn-cta:focus-visible .btn-cta__fill { clip-path: inset(0 0 0 0); }
+.cabecera.is-abierta .cabecera__nav { transform: none; visibility: visible; transition: transform .8s cubic-bezier(.16, 1, .3, 1) .16s, visibility 0s; }
+.menu-hoja { position: fixed; top: calc(var(--cab-sat) + 8px); right: 8px; bottom: 8px; z-index: 0; width: min(66vw, 1240px); border-radius: clamp(30px, 2.8vw, 44px); background: #ecebe7; pointer-events: none; visibility: hidden; transform: translate3d(calc(100% + 16px), 0, 0); transition: transform .5s cubic-bezier(.6, 0, .3, 1) .1s, visibility 0s linear .6s; }
+.menu-hoja + .menu-hoja { background: #ffb27d; transition-delay: .05s, .6s; }
+.cabecera.is-abierta .menu-hoja { visibility: visible; transform: none; transition: transform .8s cubic-bezier(.16, 1, .3, 1), visibility 0s; }
+.cabecera.is-abierta .menu-hoja + .menu-hoja { transition-delay: .08s, 0s; }
+/* las dos ondas, enormes, al fondo */
+.cabecera__nav::before {
+  content: "";
+  position: absolute;
+  inset: 4% -16% auto 22%;
+  height: 74%;
+  background: #ff9148;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 20' fill='none' stroke='%23000' stroke-width='3.6' stroke-linecap='round'%3E%3Cpath d='M4 6.5C10 9 15 2.5 24 4.5M4 14.5C10 17 15 10.5 24 12.5'/%3E%3C/svg%3E") 50% / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 20' fill='none' stroke='%23000' stroke-width='3.6' stroke-linecap='round'%3E%3Cpath d='M4 6.5C10 9 15 2.5 24 4.5M4 14.5C10 17 15 10.5 24 12.5'/%3E%3C/svg%3E") 50% / contain no-repeat;
+  transform: translate3d(calc(var(--px) * -50px), calc(var(--py) * -36px), 0) rotate(-9deg);
+  transition: transform 1s cubic-bezier(.2, .75, .15, 1);
+  pointer-events: none;
+}
+.cabecera__nav ul { position: relative; display: grid; gap: clamp(10px, 2.4vh, 26px); width: 100%; margin: auto 0 0; padding: 0; list-style: none; }
+.cabecera__nav li { margin: 0; padding: 0; opacity: 0; transform: translate3d(90px, 0, 0); transition: opacity .2s linear, transform 0s linear .5s; }
+.cabecera.is-abierta .cabecera__nav li { opacity: 1; transform: none; transition: opacity .5s cubic-bezier(.2,.75,.15,1) var(--d), transform .9s cubic-bezier(.16,1,.3,1) var(--d); }
+.cabecera__nav li:nth-child(1) { --d: .3s; }
+.cabecera__nav li:nth-child(2) { --d: .37s; }
+.cabecera__nav li:nth-child(3) { --d: .44s; }
+.cabecera__nav a {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 28px;
+  width: 100%;
+  color: inherit;
+  text-decoration: none;
+  transition: opacity .3s cubic-bezier(.2,.75,.15,1), transform .6s cubic-bezier(.2,.75,.15,1);
+  -webkit-tap-highlight-color: transparent;
+}
+.cabecera__nav a > span { font-family: "Schibsted Menu", var(--font-text); font-size: min(8vw, 19vh, 150px); font-weight: 700; line-height: .98; letter-spacing: -.055em; }
+.cabecera__nav small { font: 500 clamp(15px, 1.2vw, 19px) / 1.3 var(--font-text); }
+/* lo que no miras se aparta */
+@media (hover: hover) {
+  .cabecera__nav ul:hover a:not(:hover) { opacity: .38; }
+  .cabecera__nav a:hover { transform: translate3d(clamp(8px, 1.2vw, 22px), 0, 0); }
+}
+.menu-velo { position: fixed; inset: 0; z-index: 59; background: rgb(11 12 15 / .78); opacity: 0; visibility: hidden; transition: opacity .4s cubic-bezier(.2,.75,.15,1) .1s, visibility 0s linear .6s; }
+.menu-velo.is-on { opacity: 1; visibility: visible; transition: opacity .6s cubic-bezier(.2,.75,.15,1), visibility 0s; }
+.cabecera.is-abierta .cabecera__marca { color: #ecebe7; }
+.cabecera.is-abierta::before, .cabecera.is-abierta::after { opacity: 0 !important; }
+.cabecera a:focus-visible,
+.cabecera button:focus-visible { outline: 2px solid currentColor; outline-offset: 4px; border-radius: 12px; }
+.cabecera .cabecera__abrir:focus-visible { border-radius: 50%; outline-color: #ff7a22; }
+.cabecera.is-abierta .cabecera__abrir:focus-visible { outline-color: #121317; }
 
-@media (max-width: 47.99rem) {
-  .btn-cta { padding-inline: var(--space-3); margin-left: var(--space-1); font-size: var(--step--2); }
+@media (max-width: 860px) {
+  .cabecera__nav, .menu-hoja { width: calc(100% - 16px); }
+  .cabecera.is-abierta .cabecera__marca { color: #121317; transform: translate(12px, 10px); transition-delay: .25s; }
+  .cabecera.is-abierta .cabecera__abrir { transform: translate(-6px, 10px); }
+  .cabecera__nav::before { inset: 10% -40% auto -4%; height: 46%; }
+  .cabecera__nav ul { gap: clamp(16px, 3.4vh, 30px); }
+  .cabecera__nav a { flex-direction: column; justify-content: flex-start; }
+  .cabecera__nav a > span { font-size: min(15vw, 14vh); }
 }
+@media (prefers-reduced-motion: reduce) { .cabecera::before, .cabecera::after, .cabecera__marca, .cabecera__nav, .cabecera__nav::before, .cabecera.is-abierta .cabecera__nav, .cabecera.is-abierta .cabecera__nav li, .cabecera__nav li, .cabecera__nav a, .cabecera__abrir, .cabecera__abrir path, .menu-hoja, .cabecera.is-abierta .menu-hoja, .menu-velo { transition: none !important; } }
 
 /* ==========================================================================
    Movimiento reducido
@@ -221,3 +309,31 @@ input, textarea { caret-color: var(--cyan); }
 
 /* El atributo hidden manda siempre (ninguna regla display lo pisa). */
 [hidden] { display: none !important; }
+
+/* ==========================================================================
+   .con-luz — una luz que recorre el contorno por fuera, sin parar: anillo de
+   1,5 px con conic-gradient (cian → azul → transparente) que gira con
+   @property --angle en 6 s lineal, y un halo difuminado que la sigue (la
+   misma luz con blur, recortada para que solo se vea por fuera). El elemento
+   necesita position y border-radius propios. .con-luz--sutil = más tenue.
+   Con movimiento reducido, quieta. La usa el formulario de contacto.
+   ========================================================================== */
+@property --angle { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
+.con-luz { --luz: conic-gradient(from var(--angle), transparent 0deg, #00e5ff 36deg, #2b4dff 84deg, transparent 132deg, transparent 360deg); --luz-r: 28px; isolation: isolate; }
+.con-luz::before, .con-luz::after {
+  content: ""; position: absolute; pointer-events: none;
+  background: var(--luz);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  animation: luz-gira 6s linear infinite;
+}
+.con-luz::before { inset: -2.5px; padding: 1.5px; border-radius: calc(var(--luz-r) + 2.5px); z-index: 2; }
+.con-luz::after { inset: -16px; padding: 14px; border-radius: calc(var(--luz-r) + 16px); z-index: -1; filter: blur(10px); opacity: .55; }
+@keyframes luz-gira { to { --angle: 360deg; } }
+.con-luz--sutil::before { opacity: .5; }
+.con-luz--sutil::after { opacity: .2; }
+@media (prefers-reduced-motion: reduce) { .con-luz::before, .con-luz::after { animation: none; --angle: 210deg; } }
+
+/* Anclas: la cabecera (64 px) + 16 px no tapan el título de la sección. */
+:where(main, footer) :where(section, article, div, header)[id] { scroll-margin-top: 80px; }
+

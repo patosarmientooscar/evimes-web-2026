@@ -6,31 +6,31 @@
   <title>Política de cookies — Evimes</title>
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
-  <link rel="preload" href="assets/logo/evimes-eh.svg" as="fetch" crossorigin="anonymous">
   <meta name="description" content="Política de cookies del sitio web de Evimes.">
-  <meta name="theme-color" content="#080b14">
+  <meta name="theme-color" content="#0b0c0f">
   <link rel="canonical" href="https://evimesweb.com/cookies.html">
   <link rel="preload" href="assets/fonts/libre-baskerville-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/schibsted-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="css/fonts.css">
+  <link rel="stylesheet" href="css/fonts.css?v=cd0327a6">
 
-  <link rel="stylesheet" href="css/tokens.css">
-  <link rel="stylesheet" href="css/base.css">
-  <link rel="stylesheet" href="css/doc.css">
+  <link rel="stylesheet" href="css/tokens.css?v=876195f2">
+  <link rel="stylesheet" href="css/base.css?v=167b6749">
+  <link rel="stylesheet" href="css/doc.css?v=4aa5e03d">
 </head>
 <body class="doc-page">
   <a class="skip-link" href="#contenido">Saltar al contenido</a>
   <div class="grain" aria-hidden="true"></div>
 
-  <header class="site-header">
-    <a class="brand" href="./" aria-label="Evimes, inicio" data-logo="header"></a>
-    <nav class="header-actions" aria-label="Principal">
-      <a class="doc-nav" href="servicios.html" data-scramble><span class="sl">Servicios</span></a>
-      <a class="doc-nav" href="proyectos.html" data-scramble><span class="sl">Proyectos</span></a>
-      <a class="doc-nav" href="planes.html" data-scramble><span class="sl">Planes</span></a>
-      <a class="doc-nav" href="contacto.html" data-scramble><span class="sl">Contacto</span></a>
-      <a class="ui-btn doc-back" href="./" data-scramble><span class="sl">Volver al inicio</span></a>
-      <a class="ui-btn btn-cta" href="contacto.html" data-scramble><span class="sl">Pide tu propuesta</span></a>
+  <!-- ===== Cabecera (la misma en todas las páginas): EVIMES a la izquierda y los enlaces centrados en una píldora de cristal. En móvil, "Menú" a la derecha ===== -->
+  <header class="cabecera">
+    <a class="cabecera__marca" href="index.html" aria-label="Evimes, inicio">EVIMES</a>
+    <button class="cabecera__abrir" type="button" aria-expanded="false" aria-controls="cabecera-nav"><svg viewBox="0 0 28 28" aria-hidden="true" focusable="false"><path d="M4 11.5C10 14 15 7.5 24 9.5"/><path d="M4 18.5C10 21 15 14.5 24 16.5"/></svg></button>
+    <nav class="cabecera__nav" id="cabecera-nav" aria-label="Principal">
+      <ul>
+        <li><a href="laboratorio.html"><span class="sl">Laboratorio</span><small>Ven a probarlo</small></a></li>
+        <li><a href="planes.html"><span class="sl">Planes</span><small>Webs desde 150&nbsp;€</small></a></li>
+        <li><a href="contacto.html"><span class="sl">Contacto</span><small>Cuéntanos tu idea</small></a></li>
+      </ul>
     </nav>
   </header>
 
@@ -183,6 +183,7 @@
   </main>
 
   <footer class="doc-footer">
+    <p class="doc-footer__lab"><a href="laboratorio.html">Laboratorio</a></p>
     <nav aria-label="Textos legales">
       <ul>
         <li><a href="aviso-legal.html">Aviso legal</a></li>
@@ -193,9 +194,11 @@
     </nav>
   </footer>
 
-  <script src="js/config.js"></script>
-  <script src="js/datos-legales.js"></script>
-  <script src="js/brand.js"></script>
-  <script type="module" src="js/ui/scramble.js"></script>
+  <script src="js/config.js?v=0bb8c477"></script>
+  <script src="js/datos-legales.js?v=d4c85be4"></script>
+  <script src="js/brand.js?v=a67dc7b8"></script>
+  <script src="js/ui/menu.js?v=a965b31b"></script>
+  <script type="module" src="js/ui/scramble.js?v=7208b895"></script>
+  <script defer src="js/ui/panel.js?v=f54d0923"></script>
 </body>
 </html>

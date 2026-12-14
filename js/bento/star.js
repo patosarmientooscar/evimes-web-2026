@@ -2,7 +2,7 @@
    bento/star.js — 02 · Animaciones 3D: el destello de cromo con el EH grabado y la ráfaga azul y cian.
    Copiado tal cual del prototipo aprobado (evimes-cards/bento.html).
    ========================================================================== */
-import { THREE, chromeMat, planarCapUV, engraveEH } from './shared.js';
+import { THREE, chromeMat, engraveEH, geoDe } from './shared.js';
 
 export function starCard(ctx){
   const {scene,camera,el}=ctx;
@@ -28,23 +28,25 @@ export function starCard(ctx){
   const s0=q2(edges[0].A,edges[0].C,edges[0].B,E);sh.moveTo(s0[0],s0[1]);
   edges.forEach((e,i)=>{const pb=q2(e.A,e.C,e.B,1-E),c=sub(e.A,e.C,e.B,E,1-E);sh.quadraticCurveTo(c[0],c[1],pb[0],pb[1]);
     const n=edges[(i+1)%4],pa=q2(n.A,n.C,n.B,E);sh.quadraticCurveTo(e.B[0],e.B[1],pa[0],pa[1]);});
-  const DEPTH=.30;const geo=new THREE.ExtrudeGeometry(sh,{depth:DEPTH,curveSegments:64,bevelEnabled:true,bevelThickness:.1,bevelSize:.06,bevelSegments:18});
-  geo.translate(0,0,-DEPTH/2);planarCapUV(geo,R+.08);
-  const side=chromeMat(),face=chromeMat();const star=new THREE.Mesh(geo,[face,side]);const rig=new THREE.Group();rig.add(star);scene.add(rig);
-  engraveEH(face,.30);
+  // la extrusión (la parte pesada) se genera en el worker con los mismos parámetros
+  const DEPTH=.30;
+  const side=chromeMat(),face=chromeMat();const star=new THREE.Mesh(new THREE.BufferGeometry(),[face,side]);
+  ctx.espera.push(geoDe({tipo:'extrude',shapes:sh.toJSON(),opts:{depth:DEPTH,curveSegments:64,bevelEnabled:true,bevelThickness:.1,bevelSize:.06,bevelSegments:18}},
+    [['translate',0,0,-DEPTH/2],['capUV',R+.08]]).then(g=>{star.geometry=g;}));const rig=new THREE.Group();rig.add(star);scene.add(rig);
+  ctx.espera.push(new Promise(r=>engraveEH(face,.30,r)));   // compila ya con los mapas del grabado
   let spin=new THREE.Vector3(),drag=false,lx=0,ly=0;
   el.addEventListener('pointermove',e=>{if(drag){spin.y+=(e.clientX-lx)*.012;spin.x+=(e.clientY-ly)*.012;lx=e.clientX;ly=e.clientY;}});
   el.addEventListener('pointerdown',e=>{if(e.target.closest('a'))return;drag=true;lx=e.clientX;ly=e.clientY;el.setPointerCapture(e.pointerId)});
   el.addEventListener('pointerup',()=>{drag=false});el.addEventListener('pointerleave',()=>{drag=false});
   const q=new THREE.Quaternion().setFromEuler(new THREE.Euler(.25,-.35,.12)),dq=new THREE.Quaternion(),ax=new THREE.Vector3(),tip=new THREE.Vector3(),cen=new THREE.Vector3(),nz=new THREE.Vector3();
   let flash=0,prevFace=1;
-  ctx.onResize=()=>{camera.position.z=ctx.ar<1?13.5:9;camera.updateProjectionMatrix();};
+  ctx.onResize=()=>{camera.position.z=ctx.lado?(ctx.ar<.9?13:11.5):(ctx.ar<1?13.5:9);camera.updateProjectionMatrix();};
   return (dt)=>{const t=ctx.t;
     const w=new THREE.Vector3(.32*Math.sin(t*.41)+.18*Math.sin(t*1.13),.62+.32*Math.sin(t*.27),.22*Math.cos(t*.33)).multiplyScalar(1+ctx.hover*.6).add(spin);
     const ang=w.length()*dt;if(ang>1e-6){ax.copy(w).normalize();dq.setFromAxisAngle(ax,ang);q.premultiply(dq);}
     spin.multiplyScalar(Math.exp(-dt*1.4));star.quaternion.copy(q);
     rig.rotation.set(-ctx.my*.35,ctx.mx*.45,0);const ar=ctx.ar,sx=ar>1?1:.45;
-    rig.position.set((Math.sin(t*.23)*.45+Math.sin(t*.61)*.15)*sx+ctx.mx*.3+(ar>1.25?1.25:0),Math.sin(t*.37)*.24+Math.cos(t*.71)*.08+ctx.my*.2+(ar>1?.25:1.05),Math.sin(t*.19)*.5);
+    rig.position.set((Math.sin(t*.23)*.45+Math.sin(t*.61)*.15)*sx+ctx.mx*.3+(ctx.lado?0:ar>1.25?1.25:0),Math.sin(t*.37)*.24+Math.cos(t*.71)*.08+ctx.my*.2+(ctx.lado?0:ar>1?.25:1.05),Math.sin(t*.19)*.5);
     rig.scale.setScalar(1+.035*Math.sin(t*1.3));
     rig.updateMatrixWorld();cen.setFromMatrixPosition(star.matrixWorld).project(camera);RU.uC.value.set(cen.x*.5+.5,cen.y*.5+.5);
     tip.set(0,R,0).applyMatrix4(star.matrixWorld).project(camera);RU.uRot.value=Math.atan2(tip.y-cen.y,(tip.x-cen.x)*ar);
